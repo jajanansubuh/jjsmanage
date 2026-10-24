@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { getSession } from "@/lib/auth-utils";
+import { getSession, encrypt } from "@/lib/auth-utils";
 
 interface ProfileUpdateBody {
   username?: string | null;
@@ -29,7 +30,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Tidak ada data yang diubah" }, { status: 400 });
     }
 
-    const updateData: Partial<{ username: string; password: string; isCredentialsChanged: boolean }> = {};
+    const updateData: Partial<{ username: string; password: string; plainPassword: string; isCredentialsChanged: boolean }> = {};
 
     if (username) {
       // Check if username already exists for other users
@@ -49,6 +50,7 @@ export async function PUT(req: Request) {
       try {
         console.log("[Profile Update] Hashing new password...");
         updateData.password = await bcrypt.hash(password, 10);
+        updateData.plainPassword = password;
         console.log("[Profile Update] Password hashed successfully.");
       } catch (hashError) {
         console.error("[Profile Update] Password hashing failed:", hashError);
@@ -68,6 +70,30 @@ export async function PUT(req: Request) {
         data: updateData,
       });
       console.log("[Profile Update] Database updated successfully.");
+
+      // Refresh session cookie with the updated username
+      try {
+        const expires = new Date(Date.now() + 2 * 60 * 60 * 1000);
+        const newSessionToken = await encrypt({
+          ...session,
+          user: {
+            ...session.user,
+            username: updatedUser.username,
+            name: updatedUser.name,
+          },
+          expires,
+        });
+
+        const cookieStore = await cookies();
+        cookieStore.set("session", newSessionToken, {
+          expires,
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+        });
+      } catch (sessionErr) {
+        console.error("[Profile Update] Failed to update session cookie:", sessionErr);
+      }
 
       return NextResponse.json({ 
         message: "Profil berhasil diperbarui",

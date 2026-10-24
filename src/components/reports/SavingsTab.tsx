@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Coins, Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Coins, Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +19,8 @@ interface SavingsTabProps {
   onSelectSavings: (s: any) => void;
   onExport: () => void;
   onPrint: () => void;
+  userRole?: string | null;
+  onDeleteSavings?: (noteNumber: string) => void;
 }
 
 export function SavingsTab({
@@ -30,6 +32,8 @@ export function SavingsTab({
   endDate,
   setEndDate,
   onSelectSavings,
+  userRole,
+  onDeleteSavings,
 }: SavingsTabProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -171,11 +175,20 @@ export function SavingsTab({
                   {getSortIcon("totalTabungan")}
                 </div>
               </TableHead>
+              {userRole !== "SUPPLIER" && (
+                <TableHead className="py-4 text-right px-6 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Aksi
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {paginatedSavings.length === 0 ? (
-              <TableRow><TableCell colSpan={4} className="text-center py-16 text-slate-400 italic font-medium">Belum ada riwayat tabungan.</TableCell></TableRow>
+              <TableRow>
+                <TableCell colSpan={userRole === "SUPPLIER" ? 4 : 5} className="text-center py-16 text-slate-400 italic font-medium">
+                  Belum ada riwayat tabungan.
+                </TableCell>
+              </TableRow>
             ) : (
               paginatedSavings.map((s) => (
                 <TableRow 
@@ -191,6 +204,24 @@ export function SavingsTab({
                   </TableCell>
                   <TableCell className="py-4 text-right font-medium text-slate-200 text-sm tabular-nums">{new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(s.totalRevenue)}</TableCell>
                   <TableCell className="py-4 text-right px-6 font-black text-blue-400 text-base tabular-nums">+ {new Intl.NumberFormat("id-ID").format(s.totalTabungan)}</TableCell>
+                  {userRole !== "SUPPLIER" && (
+                    <TableCell className="py-4 text-right px-6">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onDeleteSavings) {
+                            onDeleteSavings(s.noteNumber);
+                          }
+                        }}
+                        title="Hapus Nota Tabungan"
+                      >
+                        <Trash2 className="w-4 h-4 text-slate-500 hover:text-red-400" />
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}
@@ -207,6 +238,7 @@ export function SavingsTab({
                 <TableCell className="py-4 text-right px-6 font-black text-blue-400 text-base tabular-nums">
                   + {new Intl.NumberFormat("id-ID").format(pageTotals.totalTabungan)}
                 </TableCell>
+                {userRole !== "SUPPLIER" && <TableCell className="py-4" />}
               </TableRow>
             </TableFooter>
           )}

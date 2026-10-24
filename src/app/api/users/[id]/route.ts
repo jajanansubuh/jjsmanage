@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { getSession } from "@/lib/auth-utils";
+import { getSession, encrypt } from "@/lib/auth-utils";
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -36,6 +37,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     if (password) {
       updateData.password = await bcrypt.hash(password, 10);
+      updateData.plainPassword = password;
     }
 
     const updatedUser = await prisma.user.update({
@@ -44,6 +46,33 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     });
 
     const { password: _, ...safeUser } = updatedUser;
+
+    if (session.user.id === id) {
+      try {
+        const expires = new Date(Date.now() + 2 * 60 * 60 * 1000);
+        const newSessionToken = await encrypt({
+          ...session,
+          user: {
+            ...session.user,
+            username: safeUser.username,
+            name: safeUser.name,
+            role: safeUser.role,
+          },
+          expires,
+        });
+
+        const cookieStore = await cookies();
+        cookieStore.set("session", newSessionToken, {
+          expires,
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+        });
+      } catch (sessionErr) {
+        console.error("[User Update] Failed to update session cookie:", sessionErr);
+      }
+    }
+
     return NextResponse.json(safeUser);
   } catch (error) {
     console.error("Update User Error:", error);

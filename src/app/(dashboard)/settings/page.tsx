@@ -1,18 +1,20 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { User, Database, Download, Upload, Loader2, FileSpreadsheet, KeyRound, CheckCircle2, AlertCircle, ShieldCheck, AlertTriangle } from "lucide-react";
+import { User, Database, Download, Upload, Loader2, FileSpreadsheet, KeyRound, CheckCircle2, AlertCircle, ShieldCheck, AlertTriangle, Coins } from "lucide-react";
 import { toast } from "sonner";
 import { importDatabaseAction } from "@/lib/actions/import";
 import UserManagement from "@/components/settings/UserManagement";
 
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [user, setUser] = useState<{ id: string, username: string, role: string, isCredentialsChanged: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -21,6 +23,8 @@ export default function SettingsPage() {
   const [isRestoring, setIsRestoring] = useState(false);
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
   const [restoreConfirmWord, setRestoreConfirmWord] = useState("");
+  const [savingsDefaultAmount, setSavingsDefaultAmount] = useState<string>("10000");
+  const [formattedSavingsInput, setFormattedSavingsInput] = useState<string>("10.000");
   const [systemStats, setSystemStats] = useState<{
     reportCount: number,
     supplierCount: number,
@@ -82,7 +86,28 @@ export default function SettingsPage() {
   useEffect(() => {
     fetchProfile();
     fetchSystemStats();
+
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("jjs-default-savings-amount");
+      if (saved) {
+        const parsed = parseInt(saved, 10);
+        if (!isNaN(parsed) && parsed > 0) {
+          setSavingsDefaultAmount(parsed.toString());
+          setFormattedSavingsInput(new Intl.NumberFormat("id-ID").format(parsed));
+        }
+      }
+    }
   }, []);
+
+  const handleSaveSavingsSetting = () => {
+    const num = parseInt(savingsDefaultAmount, 10);
+    if (!num || num <= 0) {
+      toast.error("Nominal default tabungan harus lebih dari Rp 0");
+      return;
+    }
+    localStorage.setItem("jjs-default-savings-amount", num.toString());
+    toast.success(`Pengaturan default tabungan tersimpan: Rp ${new Intl.NumberFormat("id-ID").format(num)}`);
+  };
 
   const handleSave = async () => {
     if (!formData.username) {
@@ -104,6 +129,7 @@ export default function SettingsPage() {
         toast.success("Profil berhasil diperbarui");
         setFormData(prev => ({ ...prev, password: "" }));
         fetchProfile();
+        router.refresh();
       } else {
         toast.error(result.details || result.error || "Gagal memperbarui profil");
       }
@@ -306,6 +332,75 @@ export default function SettingsPage() {
                   Menyimpan...
                 </>
               ) : "Simpan Perubahan"}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Card Pengaturan Default Tabungan Mitra */}
+        <Card className="border-white/5 bg-card/40 backdrop-blur-xl shadow-2xl rounded-3xl overflow-hidden">
+          <CardHeader className="border-b border-white/5 bg-white/2">
+            <CardTitle className="flex items-center text-xl font-bold text-white">
+              <Coins className="w-6 h-6 mr-3 text-blue-400" /> Default Tabungan Mitra
+            </CardTitle>
+            <CardDescription className="text-slate-400">
+              Atur nominal standar yang otomatis diisikan ke seluruh mitra saat menekan tombol &quot;Isi Semua&quot; di halaman Input Tabungan.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6 pt-6">
+            <div className="grid gap-3">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="defaultSavings" className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">
+                  Nominal Pengisian Otomatis
+                </Label>
+                <span className="text-xs font-bold text-blue-400">
+                  Saat ini: Rp {new Intl.NumberFormat("id-ID").format(Number(savingsDefaultAmount) || 0)}
+                </span>
+              </div>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-black text-slate-500">
+                  Rp
+                </span>
+                <Input 
+                  id="defaultSavings" 
+                  placeholder="10.000" 
+                  value={formattedSavingsInput}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/\D/g, "");
+                    const val = parseInt(raw, 10) || 0;
+                    setFormattedSavingsInput(val === 0 ? "" : new Intl.NumberFormat("id-ID").format(val));
+                    setSavingsDefaultAmount(val.toString());
+                  }}
+                  className="pl-12 h-12 bg-card/40 border border-white/10 text-white font-black text-lg focus-visible:ring-blue-500/50 rounded-2xl transition-all" 
+                />
+              </div>
+
+              {/* Preset Chips */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {[5000, 10000, 15000, 20000, 50000].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setSavingsDefaultAmount(preset.toString());
+                      setFormattedSavingsInput(new Intl.NumberFormat("id-ID").format(preset));
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      Number(savingsDefaultAmount) === preset
+                        ? "bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-500/30"
+                        : "bg-white/5 hover:bg-white/10 text-slate-400 border-white/10"
+                    }`}
+                  >
+                    Rp {new Intl.NumberFormat("id-ID").format(preset)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Button 
+              onClick={handleSaveSavingsSetting} 
+              className="w-full h-12 text-sm font-black uppercase tracking-widest bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/20 rounded-2xl transition-all active:scale-[0.98]"
+            >
+              Simpan Pengaturan Tabungan
             </Button>
           </CardContent>
         </Card>

@@ -66,6 +66,7 @@ export default function ReportsPage() {
   
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteNoteNumber, setDeleteNoteNumber] = useState<string | null>(null);
+  const [deleteType, setDeleteType] = useState<"transaction" | "savings">("transaction");
   const [deleteCredentials, setDeleteCredentials] = useState({ username: "", password: "" });
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -100,19 +101,22 @@ export default function ReportsPage() {
       return;
     }
     setIsDeleting(true);
+    setDeleteError("");
     try {
       const res = await fetch("/api/reports/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           noteNumber: deleteNoteNumber,
+          type: deleteType,
           username: deleteCredentials.username,
           password: deleteCredentials.password
         })
       });
       if (res.ok) {
-        toast.success("Transaksi berhasil dihapus");
+        toast.success(deleteType === "savings" ? "Nota tabungan berhasil dihapus" : "Transaksi berhasil dihapus");
         setIsDeleteModalOpen(false);
+        setDeleteCredentials({ username: "", password: "" });
         fetchData();
       } else {
         const result = await res.json();
@@ -233,6 +237,9 @@ export default function ReportsPage() {
               }}
               onDeleteNote={(note) => {
                 setDeleteNoteNumber(note);
+                setDeleteType("transaction");
+                setDeleteError("");
+                setDeleteCredentials({ username: "", password: "" });
                 setIsDeleteModalOpen(true);
               }}
             />
@@ -263,6 +270,7 @@ export default function ReportsPage() {
               setStartDate={setStartDate}
               endDate={endDate}
               setEndDate={setEndDate}
+              userRole={userRole}
               onSelectSavings={(s) => {
                 setSelectedTabunganNote({
                   noteNumber: s.noteNumber || "-",
@@ -272,6 +280,13 @@ export default function ReportsPage() {
                     .sort((a: any, b: any) => (Number(b.tabungan) || 0) - (Number(a.tabungan) || 0))
                 });
                 setIsTabunganModalOpen(true);
+              }}
+              onDeleteSavings={(note) => {
+                setDeleteNoteNumber(note);
+                setDeleteType("savings");
+                setDeleteError("");
+                setDeleteCredentials({ username: "", password: "" });
+                setIsDeleteModalOpen(true);
               }}
               onExport={() => exportReportsToExcel('tabungan', groupedSavingsByNote)}
               onPrint={() => handlePrintSummary('savings')}
@@ -367,6 +382,12 @@ export default function ReportsPage() {
         deleteError={deleteError}
         isDeleting={isDeleting}
         onDelete={handleDelete}
+        title={deleteType === "savings" ? "Hapus Nota Tabungan?" : "Hapus Nota Transaksi?"}
+        description={
+          deleteType === "savings"
+            ? `Masukkan kredensial admin untuk menghapus nota tabungan ${deleteNoteNumber}. Potongan tabungan mitra akan dibatalkan dan saldo mitra akan dikembalikan.`
+            : `Masukkan kredensial admin untuk menghapus nota ${deleteNoteNumber}.`
+        }
       />
     </div>
   );

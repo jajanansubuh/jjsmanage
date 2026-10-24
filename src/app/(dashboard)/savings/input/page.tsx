@@ -129,9 +129,92 @@ function SavingsInputPageContent() {
     );
   }, [rows, searchTerm]);
 
+  const handleFillAll = useCallback((amount: number) => {
+    if (rows.length === 0) {
+      toast.error("Tidak ada data mitra untuk diisi");
+      return;
+    }
+
+    const targetIds = new Set(filteredRows.map((r) => r.supplierId));
+    const isFiltered = searchTerm.trim().length > 0 && targetIds.size < rows.length;
+
+    let countFilled = 0;
+    let cappedCount = 0;
+
+    setRows((prev) =>
+      prev.map((row) => {
+        // If filter is active, only update matching rows
+        if (isFiltered && !targetIds.has(row.supplierId)) {
+          return row;
+        }
+
+        const otherFieldsTotal = (row.serviceCharge || 0) + (row.kukuluban || 0);
+        const maxAllowed = Math.max(0, row.totalCost - otherFieldsTotal);
+        const finalTabungan = Math.min(amount, maxAllowed);
+
+        if (finalTabungan < amount && maxAllowed < amount) {
+          cappedCount++;
+        }
+        if (finalTabungan > 0) {
+          countFilled++;
+        }
+
+        return {
+          ...row,
+          tabungan: finalTabungan,
+        };
+      })
+    );
+
+    const formattedAmount = new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(amount);
+
+    const targetCount = isFiltered ? targetIds.size : rows.length;
+    if (cappedCount > 0) {
+      toast.success(
+        `Berhasil mengisi ${formattedAmount} untuk ${targetCount} mitra (${cappedCount} mitra dibatasi sesuai sisa saldo)`
+      );
+    } else {
+      toast.success(
+        `Berhasil mengisi tabungan ${formattedAmount} untuk ${targetCount} mitra${isFiltered ? " (sesuai filter)" : ""}`
+      );
+    }
+  }, [rows.length, filteredRows, searchTerm, setRows]);
+
+  const handleClearAll = useCallback(() => {
+    if (rows.length === 0) return;
+    const targetIds = new Set(filteredRows.map((r) => r.supplierId));
+    const isFiltered = searchTerm.trim().length > 0 && targetIds.size < rows.length;
+
+    setRows((prev) =>
+      prev.map((row) => {
+        if (isFiltered && !targetIds.has(row.supplierId)) {
+          return row;
+        }
+        return {
+          ...row,
+          tabungan: 0,
+        };
+      })
+    );
+
+    toast.info(
+      isFiltered
+        ? `Nominal tabungan dikosongkan untuk ${targetIds.size} mitra hasil pencarian`
+        : "Seluruh nominal tabungan dikosongkan (Rp 0)"
+    );
+  }, [rows.length, filteredRows, searchTerm, setRows]);
+
   const handleOpenConfirm = () => {
     if (rows.length === 0) {
       toast.error("Tidak ada data transaksi untuk disimpan");
+      return;
+    }
+    if (!editNote && totals.saversCount === 0) {
+      toast.error("Belum ada mitra yang diisi nilai tabungannya (semua tabungan masih Rp 0)");
       return;
     }
     setIsConfirmDialogOpen(true);
@@ -139,10 +222,21 @@ function SavingsInputPageContent() {
 
   const handleSave = async () => {
     if (rows.length === 0) return;
+
+    const rowsToSave = editNote
+      ? rows
+      : rows.filter((r) => (Number(r.tabungan) || 0) > 0);
+
+    if (rowsToSave.length === 0) {
+      toast.error("Tidak ada mitra dengan tabungan > 0 untuk disimpan");
+      return;
+    }
+
     setIsSaving(true);
     try {
       const payload = {
-        data: rows.map((r) => ({
+        isEdit: Boolean(editNote),
+        data: rowsToSave.map((r) => ({
           supplierId: r.supplierId,
           startDate: actualStartDate,
           endDate: actualEndDate,
@@ -168,7 +262,7 @@ function SavingsInputPageContent() {
           startDate: actualStartDate,
           endDate: actualEndDate,
           totals,
-          details: [...rows],
+          details: rows.filter((r) => (Number(r.tabungan) || 0) > 0),
         });
         setIsSaveSuccessModalOpen(true);
 
@@ -220,6 +314,9 @@ function SavingsInputPageContent() {
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         isEditMode={!!editNote}
+        onFillAll={handleFillAll}
+        onClearAll={handleClearAll}
+        disabled={loading || rows.length === 0}
       />
 
       <SavingsInputTable

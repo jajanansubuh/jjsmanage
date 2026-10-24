@@ -13,7 +13,8 @@ export default async function DashboardLayout({
     <SessionProvider session={session}>
       <Sidebar 
         role={session?.user?.role} 
-        name={session?.user?.name || session?.user?.username} 
+        username={session?.user?.username}
+        name={session?.user?.name} 
         permissions={session?.user?.permissions}
       />
       <main className="lg:pl-64 min-h-screen pt-16 lg:pt-0">

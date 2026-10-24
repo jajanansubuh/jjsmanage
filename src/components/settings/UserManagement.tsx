@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { 
   Card, 
   CardContent, 
@@ -46,7 +47,10 @@ import {
   Search,
   CheckCircle2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Copy
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -54,6 +58,7 @@ import { cn } from "@/lib/utils";
 interface User {
   id: string;
   username: string;
+  plainPassword?: string | null;
   name: string | null;
   role: string;
   supplierId: string | null;
@@ -81,7 +86,18 @@ const MENU_ITEMS = [
   { name: "Pengaturan", href: "/settings" },
 ];
 
+const SUPPLIER_DEFAULT_PERMISSIONS = [
+  "/deposits",
+  "/savings",
+  "/produk",
+  "/potongan",
+  "/payouts",
+  "/cetak",
+  "/settings",
+];
+
 export default function UserManagement() {
+  const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,7 +106,16 @@ export default function UserManagement() {
   const [isSaving, setIsSaving] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [visiblePasswords, setVisiblePasswords] = useState<{ [userId: string]: boolean }>({});
+  const [showDialogPassword, setShowDialogPassword] = useState(false);
   const itemsPerPage = 10;
+
+  const togglePasswordVisibility = (userId: string) => {
+    setVisiblePasswords(prev => ({
+      ...prev,
+      [userId]: !prev[userId]
+    }));
+  };
 
   const [formData, setFormData] = useState({
     username: "",
@@ -138,6 +163,7 @@ export default function UserManagement() {
 
   const handleOpenAdd = () => {
     setEditingUser(null);
+    setShowDialogPassword(false);
     setFormData({
       username: "",
       password: "",
@@ -151,12 +177,29 @@ export default function UserManagement() {
 
   const handleOpenEdit = (user: User) => {
     setEditingUser(user);
+    setShowDialogPassword(false);
     
-    let userPerms = [];
+    let userPerms: string[] = [];
     try {
       userPerms = Array.isArray(user.permissions) ? user.permissions : JSON.parse(user.permissions || "[]");
     } catch {
       userPerms = [];
+    }
+
+    let initialPermissions: string[] = [];
+    if (user.role === "SUPPLIER") {
+      const hasNonSupplierPerms = userPerms.some(p => !SUPPLIER_DEFAULT_PERMISSIONS.includes(p));
+      if (userPerms.length === 0 || hasNonSupplierPerms) {
+        initialPermissions = SUPPLIER_DEFAULT_PERMISSIONS;
+      } else {
+        initialPermissions = userPerms;
+      }
+    } else if (userPerms.length > 0) {
+      initialPermissions = userPerms;
+    } else if (user.role === "CASHIER") {
+      initialPermissions = MENU_ITEMS.filter(item => !["/master", "/payouts", "/settings"].includes(item.href)).map(item => item.href);
+    } else {
+      initialPermissions = MENU_ITEMS.map(item => item.href);
     }
 
     setFormData({
@@ -165,7 +208,7 @@ export default function UserManagement() {
       name: user.name || "",
       role: user.role,
       supplierId: user.supplierId || "",
-      permissions: userPerms.length > 0 ? userPerms : MENU_ITEMS.map(item => item.href)
+      permissions: initialPermissions
     });
     setIsDialogOpen(true);
   };
@@ -180,10 +223,13 @@ export default function UserManagement() {
   };
 
   const toggleSelectAll = () => {
-    const allHrefs = MENU_ITEMS.map(item => item.href);
+    const targetHrefs = formData.role === "SUPPLIER"
+      ? SUPPLIER_DEFAULT_PERMISSIONS
+      : MENU_ITEMS.map(item => item.href);
+    const isAllSelected = targetHrefs.every(h => formData.permissions.includes(h));
     setFormData(prev => ({
       ...prev,
-      permissions: prev.permissions.length === allHrefs.length ? [] : allHrefs
+      permissions: isAllSelected ? [] : targetHrefs
     }));
   };
 
@@ -208,6 +254,7 @@ export default function UserManagement() {
         toast.success(editingUser ? "User berhasil diperbarui" : "User berhasil ditambahkan");
         setIsDialogOpen(false);
         fetchUsers();
+        router.refresh();
       } else {
         const data = await res.json();
         toast.error(data.error || "Terjadi kesalahan");
@@ -227,6 +274,7 @@ export default function UserManagement() {
       if (res.ok) {
         toast.success("User berhasil dihapus");
         fetchUsers();
+        router.refresh();
       } else {
         const data = await res.json();
         toast.error(data.error || "Gagal menghapus user");
@@ -332,7 +380,7 @@ export default function UserManagement() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-black text-white truncate">{user.username}</p>
-                        <p className="text-[11px] text-slate-500 font-medium">{user.name || "Administrator"}</p>
+                        <p className="text-[11px] text-slate-500 font-medium">{user.name || "-"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -353,6 +401,35 @@ export default function UserManagement() {
                       </div>
                     )}
                   </div>
+                  {user.plainPassword && (
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                      <span className="text-[11px] text-slate-400 font-medium">Password:</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-emerald-400 font-bold text-xs">
+                          {visiblePasswords[user.id] ? user.plainPassword : "••••••••"}
+                        </span>
+                        <button
+                          type="button"
+                          className="text-slate-400 hover:text-white p-1"
+                          onClick={() => togglePasswordVisibility(user.id)}
+                          title={visiblePasswords[user.id] ? "Sembunyikan" : "Tampilkan"}
+                        >
+                          {visiblePasswords[user.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          className="text-slate-400 hover:text-white p-1"
+                          onClick={() => {
+                            navigator.clipboard.writeText(user.plainPassword || "");
+                            toast.success("Password disalin!");
+                          }}
+                          title="Salin password"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -365,6 +442,7 @@ export default function UserManagement() {
                     <TableRow className="border-white/5 hover:bg-transparent">
                       <TableHead className="text-slate-500 font-black uppercase text-[10px] tracking-[0.2em] h-14 px-6">Identitas User</TableHead>
                       <TableHead className="text-slate-500 font-black uppercase text-[10px] tracking-[0.2em] h-14 px-6">Hak Akses</TableHead>
+                      <TableHead className="text-slate-500 font-black uppercase text-[10px] tracking-[0.2em] h-14 px-6">Password</TableHead>
                       <TableHead className="text-slate-500 font-black uppercase text-[10px] tracking-[0.2em] h-14 px-6">Afiliasi Toko</TableHead>
                       <TableHead className="text-slate-500 font-black uppercase text-[10px] tracking-[0.2em] h-14 px-6 text-right">Tindakan</TableHead>
                     </TableRow>
@@ -379,11 +457,41 @@ export default function UserManagement() {
                             </div>
                             <div>
                               <p className="text-base font-black text-white leading-tight">{user.username}</p>
-                              <p className="text-xs text-slate-500 font-medium mt-0.5">{user.name || "Administrator"}</p>
+                              <p className="text-xs text-slate-500 font-medium mt-0.5">{user.name || "-"}</p>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell className="px-6 py-4">{getRoleBadge(user.role)}</TableCell>
+                        <TableCell className="px-6 py-4">
+                          {user.plainPassword ? (
+                            <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-2.5 py-1.5 w-fit">
+                              <span className="font-mono text-xs font-bold text-emerald-400">
+                                {visiblePasswords[user.id] ? user.plainPassword : "••••••••"}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => togglePasswordVisibility(user.id)}
+                                className="text-slate-400 hover:text-white p-1 transition-colors"
+                                title={visiblePasswords[user.id] ? "Sembunyikan" : "Tampilkan password"}
+                              >
+                                {visiblePasswords[user.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(user.plainPassword || "");
+                                  toast.success("Password disalin!");
+                                }}
+                                className="text-slate-400 hover:text-white p-1 transition-colors"
+                                title="Salin password"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-slate-500 font-medium italic">Belum tersimpan</span>
+                          )}
+                        </TableCell>
                         <TableCell className="px-6 py-4">
                           {user.role === "SUPPLIER" ? (
                             <div className="flex items-center gap-2 text-slate-300 font-medium bg-white/5 px-3 py-1.5 rounded-xl border border-white/5 w-fit">
@@ -486,22 +594,51 @@ export default function UserManagement() {
                     </div>
 
                     <div className="space-y-2.5">
-                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Nama Lengkap</Label>
-                      <Input 
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="Nama asli user"
-                        className="h-12 bg-white/5 border-white/10 rounded-2xl focus:bg-white/8 transition-all"
-                      />
-                    </div>
-
-                    <div className="space-y-2.5">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Password</Label>
+                      
+                      {editingUser && (
+                        <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Password Saat Ini</p>
+                            <p className="text-sm font-mono font-black text-emerald-400">
+                              {showDialogPassword ? (editingUser.plainPassword || "Belum tersimpan") : (editingUser.plainPassword ? "••••••••••••" : "Belum tersimpan")}
+                            </p>
+                          </div>
+                          {editingUser.plainPassword && (
+                            <div className="flex items-center gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-slate-400 hover:text-white rounded-lg"
+                                onClick={() => setShowDialogPassword(!showDialogPassword)}
+                                title={showDialogPassword ? "Sembunyikan" : "Tampilkan password"}
+                              >
+                                {showDialogPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-slate-400 hover:text-white rounded-lg"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(editingUser.plainPassword || "");
+                                  toast.success("Password disalin ke clipboard!");
+                                }}
+                                title="Salin password"
+                              >
+                                <Copy className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <Input 
                         type="password"
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        placeholder={editingUser ? "Kosongkan jika tidak diubah" : "Minimal 6 karakter"}
+                        placeholder={editingUser ? "Ganti password baru (kosongkan jika tidak diubah)" : "Minimal 6 karakter"}
                         className="h-12 bg-white/5 border-white/10 rounded-2xl focus:bg-white/8 transition-all"
                       />
                     </div>
@@ -510,7 +647,20 @@ export default function UserManagement() {
                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Role / Jabatan</Label>
                       <Select 
                         value={formData.role} 
-                        onValueChange={(val) => setFormData({ ...formData, role: val || "ADMIN", supplierId: (val === "SUPPLIER") ? formData.supplierId : "" })}
+                        onValueChange={(val) => {
+                          const newRole = val || "ADMIN";
+                          setFormData(prev => ({
+                            ...prev,
+                            role: newRole,
+                            supplierId: (newRole === "SUPPLIER") ? prev.supplierId : "",
+                            permissions: newRole === "SUPPLIER"
+                              ? SUPPLIER_DEFAULT_PERMISSIONS
+                              : (newRole === "CASHIER"
+                                  ? MENU_ITEMS.filter(item => !["/master", "/payouts", "/settings"].includes(item.href)).map(item => item.href)
+                                  : MENU_ITEMS.map(item => item.href)
+                                )
+                          }));
+                        }}
                       >
                         <SelectTrigger className="h-12 bg-card/40 border border-white/10 rounded-2xl focus:border-emerald-500/50">
                           <SelectValue placeholder="Pilih Role" />
@@ -591,7 +741,9 @@ export default function UserManagement() {
                     onClick={toggleSelectAll}
                     className="h-8 text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-white hover:bg-white/5 rounded-lg px-3 transition-colors"
                   >
-                    {formData.permissions.length === MENU_ITEMS.length ? "Batal Semua" : "Pilih Semua"}
+                    {formData.role === "SUPPLIER"
+                      ? (SUPPLIER_DEFAULT_PERMISSIONS.every(h => formData.permissions.includes(h)) ? "Batal Semua" : "Pilih Semua")
+                      : (formData.permissions.length === MENU_ITEMS.length ? "Batal Semua" : "Pilih Semua")}
                   </Button>
                 </div>
                 

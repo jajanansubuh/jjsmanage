@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jjs-manage-cache-v1';
+const CACHE_NAME = 'jjs-manage-cache-v2';
 const ASSETS_TO_CACHE = [
   '/login',
   '/icon-192.png',
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   if (
     event.request.method !== 'GET' ||
     url.pathname.startsWith('/api') ||
-    url.pathname.startsWith('/_next/webpack-hmr') ||
+    url.pathname.startsWith('/_next/') ||
     url.pathname.startsWith('/__nextjs') ||
     url.origin !== self.location.origin
   ) {

@@ -30,9 +30,16 @@ const MemoizedRow = memo(
         {/* Kolom 1: Nama Mitra & Nota */}
         <TableCell className="py-4 px-6 min-w-[220px]">
           <div className="flex flex-col gap-1">
-            <span className="font-black text-white uppercase tracking-tight group-hover:text-blue-400 transition-colors text-base">
-              {row.supplierName}
-            </span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-black text-white uppercase tracking-tight group-hover:text-blue-400 transition-colors text-base">
+                {row.supplierName}
+              </span>
+              {row.bankName && (
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-tight">
+                  {row.bankName}
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-1">
               {visibleNotes.map((n) => (
                 <span key={n} className="text-[10px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-md uppercase tracking-tight">
@@ -223,7 +230,8 @@ export function SavingsInputTable({ loading, rows, onUpdateField, onDeleteRow }:
               <TableCell colSpan={5} className="text-center py-24 text-slate-500 font-medium italic">
                 <div className="flex flex-col items-center gap-2">
                   <AlertCircle className="w-8 h-8 text-slate-700" />
-                  Tidak ada transaksi ditemukan pada periode ini.
+                  <span>Tidak ada transaksi non-tunai (transfer bank) pada periode ini.</span>
+                  <span className="text-xs text-slate-600 font-normal">Transaksi pembayaran tunai (Cash) otomatis dikecualikan dari tabungan.</span>
                 </div>
               </TableCell>
             </TableRow>

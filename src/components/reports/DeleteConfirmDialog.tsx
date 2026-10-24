@@ -12,6 +12,8 @@ interface DeleteConfirmDialogProps {
   deleteError: string;
   isDeleting: boolean;
   onDelete: () => void;
+  title?: string;
+  description?: string;
 }
 
 export function DeleteConfirmDialog({
@@ -22,7 +24,9 @@ export function DeleteConfirmDialog({
   setDeleteCredentials,
   deleteError,
   isDeleting,
-  onDelete
+  onDelete,
+  title,
+  description,
 }: DeleteConfirmDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -30,8 +34,12 @@ export function DeleteConfirmDialog({
         <div className="p-8 space-y-6">
           <div className="flex flex-col items-center text-center gap-3">
             <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center border border-red-500/20"><ShieldAlert className="w-8 h-8 text-red-500" /></div>
-            <DialogHeader><DialogTitle className="text-xl font-black text-white">Hapus Nota?</DialogTitle></DialogHeader>
-            <p className="text-slate-400">Masukkan kredensial admin untuk menghapus nota <strong>{deleteNoteNumber}</strong>.</p>
+            <DialogHeader><DialogTitle className="text-xl font-black text-white">{title || "Hapus Nota?"}</DialogTitle></DialogHeader>
+            <p className="text-slate-400">
+              {description || (
+                <>Masukkan kredensial admin untuk menghapus nota <strong>{deleteNoteNumber}</strong>.</>
+              )}
+            </p>
           </div>
           <div className="space-y-4 text-white">
             <Input placeholder="Username Admin" value={deleteCredentials.username} onChange={(e) => setDeleteCredentials({ ...deleteCredentials, username: e.target.value })} className="bg-white/5 border-white/5 h-12" />

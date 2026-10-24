@@ -5,6 +5,8 @@ import { toast } from "sonner";
 export interface SavingsRow {
   supplierId: string;
   supplierName: string;
+  bankName?: string | null;
+  accountNumber?: string | null;
   noteNumbers: string[];
   totalCost: number;
   totalBarcode: number;
@@ -13,6 +15,24 @@ export interface SavingsRow {
   existingSavings: number;
   tabungan: number;
   baseProfit80: number;
+}
+
+export function isCashPayment(supplier?: { bankName?: string | null; accountNumber?: string | null } | null): boolean {
+  if (!supplier) return true;
+  const bank = (supplier.bankName || "").toUpperCase().trim();
+  const acc = (supplier.accountNumber || "").toUpperCase().trim();
+
+  // If bank is empty, or explicitly CASH / TUNAI / - / NON-BANK
+  if (!bank || bank === "-" || bank === "CASH" || bank === "TUNAI" || bank === "NON-BANK" || bank === "NON BANK") {
+    return true;
+  }
+
+  // If account number is explicitly cash or tunai
+  if (acc === "CASH" || acc === "TUNAI") {
+    return true;
+  }
+
+  return false;
 }
 
 export function syncSavingsNoteNumberWithDate(dateStr: string, currentNote: string): string {
@@ -77,11 +97,16 @@ export function useSavingsData(startDate: string, endDate: string, editNote: str
         // Skip transactions that have already been saved for savings (or saved in legacy deduction notes)
         if (r.savingsNoteNumber || (r.deductionNoteNumber && Number(r.tabungan || 0) > 0)) return;
 
+        // Skip cash payment suppliers (tabungan only applies to non-cash / transfer suppliers)
+        if (isCashPayment(r.supplier)) return;
+
         const sId = r.supplierId;
         if (!groups[sId]) {
           groups[sId] = {
             supplierId: sId,
             supplierName: r.supplier?.name || "Unknown",
+            bankName: r.supplier?.bankName || null,
+            accountNumber: r.supplier?.accountNumber || null,
             noteNumbers: [],
             totalCost: 0,
             totalBarcode: 0,
@@ -167,6 +192,8 @@ export function useSavingsData(startDate: string, endDate: string, editNote: str
           groups[sId] = {
             supplierId: sId,
             supplierName: r.supplier?.name || "Unknown",
+            bankName: r.supplier?.bankName || null,
+            accountNumber: r.supplier?.accountNumber || null,
             noteNumbers: [],
             totalCost: 0,
             totalBarcode: 0,

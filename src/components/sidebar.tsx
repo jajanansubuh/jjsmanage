@@ -46,18 +46,30 @@ const navigation = [
   { name: "Pengaturan", href: "/settings", icon: Settings },
 ];
 
+const getRoleLabel = (r?: string) => {
+  const roleUpper = (r || "").toUpperCase();
+  if (roleUpper === "ADMIN") return "Administrator";
+  if (roleUpper === "CASHIER") return "Kasir";
+  if (roleUpper === "SUPPLIER") return "Supplier";
+  return r || "User";
+};
+
 export function Sidebar({
   role = "ADMIN",
-  name = "Administrator",
+  name,
+  username,
   permissions = []
 }: {
   role?: string,
   name?: string,
+  username?: string,
   permissions?: string[]
 }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+
+  const displayUsername = username || name || "User";
 
   // Ensure permissions is an array
   const userPermissions = Array.isArray(permissions) ? permissions : [];
@@ -208,18 +220,18 @@ export function Sidebar({
           <div className="p-3 shrink-0 border-t border-white/5 bg-white/[0.02]">
             <div className="flex flex-col gap-2">
               <Link
-                href={role === "SUPPLIER" ? "/" : "/settings"}
+                href="/settings"
                 className="flex items-center gap-3 group p-2.5 rounded-xl hover:bg-white/5 transition-all duration-200"
               >
                 <div className="relative">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center text-xs font-black text-emerald-400 ring-1 ring-emerald-500/20 group-hover:scale-105 transition-transform duration-200">
-                    {name?.charAt(0).toUpperCase()}
+                    {displayUsername?.charAt(0).toUpperCase()}
                   </div>
                   <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#0f1117] rounded-full" />
                 </div>
                 <div className="text-left flex-1 min-w-0">
-                  <p className="text-sm font-bold text-white truncate group-hover:text-emerald-400 transition-colors duration-200">{name}</p>
-                  <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider truncate mt-0.5">{role === "SUPPLIER" ? "Supplier" : "Administrator"}</p>
+                  <p className="text-sm font-bold text-white truncate group-hover:text-emerald-400 transition-colors duration-200">{displayUsername}</p>
+                  <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider truncate mt-0.5">{getRoleLabel(role)}</p>
                 </div>
               </Link>
 
