@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
 import { revalidatePath } from "next/cache";
+import { sendPushToSupplier, formatRupiah } from "@/lib/push-notifications";
 
 export async function POST(req: Request) {
   try {
@@ -106,6 +107,37 @@ export async function POST(req: Request) {
     revalidatePath("/reports");
     revalidatePath("/master");
     revalidatePath("/");
+
+    // Send push notification to suppliers for deductions
+    try {
+      for (const item of data) {
+        const sc = Number(item.serviceCharge || 0);
+        const kukuluban = Number(item.kukuluban || 0);
+        const totalDeduction = sc + kukuluban;
+
+        if (totalDeduction > 0) {
+          const supplier = await prisma.supplier.findUnique({
+            where: { id: item.supplierId },
+            select: { name: true, balance: true },
+          });
+          if (supplier) {
+            const parts: string[] = [];
+            if (sc > 0) parts.push(`Service Charge: ${formatRupiah(sc)}`);
+            if (kukuluban > 0) parts.push(`Kukuluban: ${formatRupiah(kukuluban)}`);
+            parts.push(`Saldo Terkini: ${formatRupiah(supplier.balance)}`);
+
+            await sendPushToSupplier(item.supplierId, {
+              title: "✂️ Potongan Biaya Diperbarui",
+              body: parts.join("\n"),
+              url: "/potongan",
+              tag: `deduction-${item.supplierId}-${Date.now()}`,
+            });
+          }
+        }
+      }
+    } catch (pushErr) {
+      console.error("Error sending push notification for deductions:", pushErr);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

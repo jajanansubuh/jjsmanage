@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getSession } from "@/lib/auth-utils";
+import { getSession, isDemoUser } from "@/lib/auth-utils";
+import { getDemoDeductionsResponse } from "@/lib/demo-data";
 
 export async function GET() {
   try {
     const session = await getSession();
+    if (isDemoUser(session?.user)) {
+      const isSupplier = session?.user?.role?.toUpperCase() === "SUPPLIER";
+      return NextResponse.json(getDemoDeductionsResponse(isSupplier));
+    }
+
     let supplierId = undefined;
     
     if (session?.user?.role?.toUpperCase() === "SUPPLIER") {

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { isDemoUser } from "@/lib/auth-utils";
+import { getDemoPrintHistoryResponse } from "@/lib/demo-data";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,13 @@ export async function GET(req: Request) {
     // Only admin or supplier can view history
     if (session.user.role !== "ADMIN" && session.user.role !== "SUPPLIER") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (isDemoUser(session.user)) {
+      return NextResponse.json(
+        getDemoPrintHistoryResponse(session.user.role === "SUPPLIER"),
+        { headers: { "Cache-Control": "no-store, max-age=0, must-revalidate" } }
+      );
     }
 
     const { searchParams } = new URL(req.url);

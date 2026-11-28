@@ -50,16 +50,16 @@ export function ProductTab({
   }, [paginatedProducts]);
 
   return (
-    <Card className="border border-white/10 bg-card rounded-2xl overflow-hidden shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <CardHeader className="p-6 md:p-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white/[0.01]">
+    <Card className="border border-border bg-card rounded-2xl overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <CardHeader className="p-6 md:p-8 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-6 bg-muted/20">
         <div>
-          <CardTitle className="text-xl font-bold text-white flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
               <Package className="w-5 h-5" />
             </div>
             Arsip Produk
           </CardTitle>
-          <CardDescription className="text-slate-400 text-xs font-medium mt-1">Akumulasi stok dan penjualan produk berdasarkan riwayat transaksi.</CardDescription>
+          <CardDescription className="text-muted-foreground text-xs font-medium mt-1">Akumulasi stok dan penjualan produk berdasarkan riwayat transaksi.</CardDescription>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
           <DateRangePicker
@@ -69,50 +69,50 @@ export function ProductTab({
               setStartDate(start);
               setEndDate(end);
             }}
-            className="h-12 w-full sm:w-auto bg-card/40 border-white/5 rounded-2xl hover:border-emerald-500/30 transition-all duration-300"
+            className="h-12 w-full sm:w-auto"
           />
 
           <div className="relative group w-full sm:w-64">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
-            <Input placeholder="Cari nama produk..." className="pl-11 pr-4 h-12 w-full bg-card/40 border border-white/5 rounded-2xl focus:border-emerald-500/30 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-300 text-white placeholder-slate-500" value={produkSearch} onChange={(e) => setProdukSearch(e.target.value)} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
+            <Input placeholder="Cari nama produk..." className="pl-11 pr-4 h-12 w-full bg-card border border-border rounded-2xl focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-300 text-foreground placeholder:text-muted-foreground" value={produkSearch} onChange={(e) => setProdukSearch(e.target.value)} />
           </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
         <Table>
-          <TableHeader className="bg-zinc-900/80 backdrop-blur-md">
-            <TableRow className="border-b border-white/10">
-              <TableHead className="py-4 px-6 text-xs font-bold uppercase tracking-wider text-slate-400">Tanggal</TableHead>
-              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-400">No Nota</TableHead>
-              <TableHead className="py-4 text-center text-xs font-bold uppercase tracking-wider text-slate-400">Total Beli</TableHead>
-              <TableHead className="py-4 text-center text-xs font-bold uppercase tracking-wider text-emerald-400">Total Jual</TableHead>
-              <TableHead className="py-4 text-right px-6 text-xs font-bold uppercase tracking-wider text-slate-400">Persentase</TableHead>
+          <TableHeader className="bg-muted/80 backdrop-blur-md">
+            <TableRow className="border-b border-border">
+              <TableHead className="py-4 px-6 text-xs font-bold uppercase tracking-wider text-muted-foreground">Tanggal</TableHead>
+              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">No Nota</TableHead>
+              <TableHead className="py-4 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Beli</TableHead>
+              <TableHead className="py-4 text-center text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Total Jual</TableHead>
+              <TableHead className="py-4 text-right px-6 text-xs font-bold uppercase tracking-wider text-muted-foreground">Persentase</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {paginatedProducts.length === 0 ? (
-              <TableRow><TableCell colSpan={5} className="text-center py-16 text-slate-400 italic font-medium">Tidak ada data produk dalam periode ini.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={5} className="text-center py-16 text-muted-foreground italic font-medium">Tidak ada data produk dalam periode ini.</TableCell></TableRow>
             ) : (
               paginatedProducts.map((g: any, idx: number) => {
                 const sellRate = g.totalBeli > 0 ? ((g.totalJual / g.totalBeli) * 100).toFixed(1) : "0";
                 return (
                   <TableRow 
                     key={idx} 
-                    className="border-b border-white/5 hover:bg-white/[0.04] cursor-pointer group transition-colors duration-150"
+                    className="border-b border-border hover:bg-muted/50 cursor-pointer group transition-colors duration-150"
                     onClick={() => onSelectProductNote(g)}
                   >
-                    <TableCell className="py-4 px-6 font-semibold text-white text-sm whitespace-nowrap">{format(new Date(g.date), "dd MMM yyyy", { locale: id })}</TableCell>
+                    <TableCell className="py-4 px-6 font-semibold text-foreground text-sm whitespace-nowrap">{format(new Date(g.date), "dd MMM yyyy", { locale: id })}</TableCell>
                     <TableCell className="py-4">
-                      <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg inline-block group-hover:bg-emerald-500/20 transition-colors">
+                      <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg inline-block group-hover:bg-emerald-500/20 transition-colors">
                         {g.noteNumber || "-"}
                       </span>
                     </TableCell>
-                    <TableCell className="py-4 text-center font-bold text-slate-300 text-sm tabular-nums">{g.totalBeli}</TableCell>
-                    <TableCell className="py-4 text-center font-black text-emerald-400 text-sm tabular-nums">{g.totalJual}</TableCell>
+                    <TableCell className="py-4 text-center font-bold text-slate-700 dark:text-slate-300 text-sm tabular-nums">{g.totalBeli}</TableCell>
+                    <TableCell className="py-4 text-center font-black text-emerald-600 dark:text-emerald-400 text-sm tabular-nums">{g.totalJual}</TableCell>
                     <TableCell className="py-4 text-right px-6">
                       <div className="flex flex-col items-end">
-                        <span className="font-bold text-white text-xs tabular-nums bg-white/5 border border-white/10 px-2 py-0.5 rounded-lg">{sellRate}%</span>
-                        <div className="w-16 h-1 bg-white/5 rounded-full mt-1.5 overflow-hidden">
+                        <span className="font-bold text-foreground text-xs tabular-nums bg-muted border border-border px-2 py-0.5 rounded-lg">{sellRate}%</span>
+                        <div className="w-16 h-1 bg-muted rounded-full mt-1.5 overflow-hidden">
                           <div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, Number(sellRate))}%` }} />
                         </div>
                       </div>
@@ -123,19 +123,19 @@ export function ProductTab({
             )}
           </TableBody>
           {paginatedProducts.length > 0 && (
-            <TableFooter className="bg-emerald-950/20 border-t-2 border-emerald-500/30">
+            <TableFooter className="bg-emerald-500/10 border-t-2 border-emerald-500/30">
               <TableRow>
-                <TableCell colSpan={2} className="py-4 px-6 font-bold text-white text-xs uppercase tracking-wider">
+                <TableCell colSpan={2} className="py-4 px-6 font-bold text-foreground text-xs uppercase tracking-wider">
                   TOTAL HALAMAN INI ({paginatedProducts.length} Nota)
                 </TableCell>
-                <TableCell className="py-4 text-center font-bold text-slate-100 text-sm tabular-nums">
+                <TableCell className="py-4 text-center font-bold text-slate-700 dark:text-slate-100 text-sm tabular-nums">
                   {pageTotals.sumBeli}
                 </TableCell>
-                <TableCell className="py-4 text-center font-black text-emerald-400 text-sm tabular-nums">
+                <TableCell className="py-4 text-center font-black text-emerald-600 dark:text-emerald-400 text-sm tabular-nums">
                   {pageTotals.sumJual}
                 </TableCell>
                 <TableCell className="py-4 text-right px-6">
-                  <span className="font-black text-white text-sm tabular-nums bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-emerald-300">
+                  <span className="font-black text-emerald-600 dark:text-emerald-300 text-sm tabular-nums bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
                     {pageTotals.overallRate}%
                   </span>
                 </TableCell>
@@ -145,9 +145,9 @@ export function ProductTab({
         </Table>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between p-6 border-t border-white/5 bg-white/[0.01]">
-            <p className="text-xs text-slate-400 font-medium">
-              Halaman <span className="text-white font-bold">{currentPage}</span> dari <span className="text-white font-bold">{totalPages}</span> ({groupedProductsByNote.length} nota)
+          <div className="flex items-center justify-between p-6 border-t border-border bg-muted/20">
+            <p className="text-xs text-muted-foreground font-medium">
+              Halaman <span className="text-foreground font-bold">{currentPage}</span> dari <span className="text-foreground font-bold">{totalPages}</span> ({groupedProductsByNote.length} nota)
             </p>
             <div className="flex items-center gap-2">
               <Button
@@ -155,7 +155,7 @@ export function ProductTab({
                 size="icon"
                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="h-10 w-10 border border-white/10 rounded-xl text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-white/5 transition-all flex items-center justify-center cursor-pointer"
+                className="h-10 w-10 border border-border rounded-xl text-muted-foreground hover:text-foreground bg-card hover:bg-muted disabled:opacity-40 transition-all flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </Button>
@@ -164,7 +164,7 @@ export function ProductTab({
                 size="icon"
                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                 disabled={currentPage === totalPages}
-                className="h-10 w-10 border border-white/10 rounded-xl text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-white/5 transition-all flex items-center justify-center cursor-pointer"
+                className="h-10 w-10 border border-border rounded-xl text-muted-foreground hover:text-foreground bg-card hover:bg-muted disabled:opacity-40 transition-all flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </Button>

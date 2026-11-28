@@ -103,7 +103,8 @@ export default function CetakLabelPage() {
         fetchQueue();
         setHistoryKey(prev => prev + 1);
       } else {
-        toast.error("Gagal mengirim permintaan");
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Gagal mengirim permintaan");
       }
     } catch {
       toast.error("Terjadi kesalahan jaringan");
@@ -178,7 +179,8 @@ export default function CetakLabelPage() {
         fetchQueue();
         setHistoryKey(prev => prev + 1);
       } else {
-        toast.error("Gagal memperbarui status antrean");
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Gagal memperbarui status antrean");
       }
     } catch {
       toast.error("Terjadi kesalahan jaringan");
@@ -187,11 +189,16 @@ export default function CetakLabelPage() {
 
   const handleUpdateQueueQty = async (id: string, qty: number) => {
     try {
-      await fetch("/api/print-queue", {
+      const res = await fetch("/api/print-queue", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, qty })
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Gagal memperbarui jumlah");
+        return;
+      }
       fetchQueue();
     } catch {
       toast.error("Gagal memperbarui jumlah");
@@ -230,7 +237,8 @@ export default function CetakLabelPage() {
         toast.success("Barang antrean berhasil dihapus");
         fetchQueue();
       } else {
-        toast.error("Gagal menghapus barang antrean");
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Gagal menghapus barang antrean");
       }
     } catch {
       toast.error("Terjadi kesalahan jaringan");
@@ -239,11 +247,16 @@ export default function CetakLabelPage() {
 
   const handleClearQueue = async () => {
     try {
-      await fetch("/api/print-queue", {
+      const res = await fetch("/api/print-queue", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ all: true })
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Gagal membersihkan antrean");
+        return;
+      }
       fetchQueue();
       toast.success("Antrean dibersihkan");
       setIsClearQueueDialogOpen(false);

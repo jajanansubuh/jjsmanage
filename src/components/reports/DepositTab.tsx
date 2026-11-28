@@ -113,16 +113,16 @@ export function DepositTab({
   };
 
   return (
-    <Card className="border border-white/10 bg-card rounded-2xl overflow-hidden shadow-xl animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <CardHeader className="p-6 md:p-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white/[0.01]">
+    <Card className="border border-border bg-card rounded-2xl overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <CardHeader className="p-6 md:p-8 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-6 bg-muted/20">
         <div>
-          <CardTitle className="text-xl font-bold text-white flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+          <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 dark:text-indigo-400">
               <Wallet className="w-5 h-5" />
             </div>
             Riwayat Setoran (Tervalidasi)
           </CardTitle>
-          <CardDescription className="text-slate-400 text-xs font-medium mt-1">Daftar setoran / pendapatan supplier yang sudah divalidasi, dikelompokkan per tanggal.</CardDescription>
+          <CardDescription className="text-muted-foreground text-xs font-medium mt-1">Daftar setoran / pendapatan supplier yang sudah divalidasi, dikelompokkan per tanggal.</CardDescription>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
           <DateRangePicker
@@ -132,24 +132,24 @@ export function DepositTab({
               setStartDate(start);
               setEndDate(end);
             }}
-            className="h-12 w-full sm:w-auto bg-card/40 border-white/5 rounded-2xl hover:border-emerald-500/30 transition-all duration-300"
+            className="h-12 w-full sm:w-auto"
           />
 
           <div className="relative group w-full sm:w-64">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
-            <Input placeholder="Cari supplier..." className="pl-11 pr-4 h-12 w-full bg-card/40 border border-white/5 rounded-2xl focus:border-emerald-500/30 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-300 text-white placeholder-slate-500" value={payoutSearch} onChange={(e) => setPayoutSearch(e.target.value)} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
+            <Input placeholder="Cari supplier..." className="pl-11 pr-4 h-12 w-full bg-card border border-border rounded-2xl focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-300 text-foreground placeholder:text-muted-foreground" value={payoutSearch} onChange={(e) => setPayoutSearch(e.target.value)} />
           </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
         <Table>
-          <TableHeader className="bg-zinc-900/80 backdrop-blur-md">
-            <TableRow className="border-b border-white/10">
-              <TableHead className="py-4 px-6 text-xs font-bold uppercase tracking-wider text-slate-400 w-12"></TableHead>
-              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-400">Tanggal</TableHead>
-              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-400">Jumlah Supplier</TableHead>
-              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-emerald-400">Total Setoran</TableHead>
-              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-slate-400">Metode</TableHead>
+          <TableHeader className="bg-muted/80 backdrop-blur-md">
+            <TableRow className="border-b border-border">
+              <TableHead className="py-4 px-6 text-xs font-bold uppercase tracking-wider text-muted-foreground w-12"></TableHead>
+              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Tanggal</TableHead>
+              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Jumlah Supplier</TableHead>
+              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Total Setoran</TableHead>
+              <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Metode</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -225,30 +225,30 @@ function DepositDateGroup({ group, isExpanded, onToggle }: { group: GroupedDate;
   return (
     <>
       <TableRow
-        className="border-b border-white/5 hover:bg-white/[0.04] transition-colors duration-150 cursor-pointer select-none"
+        className="border-b border-border hover:bg-muted/50 transition-colors duration-150 cursor-pointer select-none"
         onClick={onToggle}
       >
         <TableCell className="py-4 px-6 w-12">
-          <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 transition-transform duration-200">
+          <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 dark:text-indigo-400 transition-transform duration-200">
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </TableCell>
-        <TableCell className="py-4 font-semibold text-white whitespace-nowrap text-sm">
+        <TableCell className="py-4 font-semibold text-foreground whitespace-nowrap text-sm">
           {format(group.date, "dd MMM yyyy", { locale: id })}
         </TableCell>
         <TableCell className="py-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
             <Users className="w-3.5 h-3.5" />
             {group.mitraCount} supplier
           </span>
         </TableCell>
-        <TableCell className="py-4 font-black text-emerald-400 text-sm tabular-nums">
+        <TableCell className="py-4 font-black text-emerald-600 dark:text-emerald-400 text-sm tabular-nums">
           {currencyFormat.format(group.totalAmount)}
         </TableCell>
         <TableCell className="py-4">
           <div className="flex flex-wrap gap-1.5">
             {group.methods.map((m) => (
-              <span key={m} className="text-slate-300 font-bold uppercase text-[10px] tracking-wider bg-white/5 border border-white/10 px-2 py-0.5 rounded-md">
+              <span key={m} className="text-foreground font-bold uppercase text-[10px] tracking-wider bg-muted border border-border px-2 py-0.5 rounded-md">
                 {m}
               </span>
             ))}
@@ -259,22 +259,22 @@ function DepositDateGroup({ group, isExpanded, onToggle }: { group: GroupedDate;
       {isExpanded && group.deposits
         .sort((a, b) => b.amount - a.amount)
         .map((d, idx) => (
-        <TableRow key={d.id || idx} className="border-b border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+        <TableRow key={d.id || idx} className="border-b border-border bg-muted/20 hover:bg-muted/40 transition-colors">
           <TableCell className="py-3 px-6">
             <div className="w-7 h-7 flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+              <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400" />
             </div>
           </TableCell>
-          <TableCell className="py-3 text-slate-500 text-xs font-medium">
+          <TableCell className="py-3 text-muted-foreground text-xs font-medium">
             └
           </TableCell>
-          <TableCell className="py-3 font-bold text-indigo-400 uppercase text-sm">
+          <TableCell className="py-3 font-bold text-indigo-600 dark:text-indigo-400 uppercase text-sm">
             {d.supplierName}
           </TableCell>
-          <TableCell className="py-3 font-bold text-slate-200 text-sm tabular-nums">
+          <TableCell className="py-3 font-bold text-foreground text-sm tabular-nums">
             {currencyFormat.format(d.amount)}
           </TableCell>
-          <TableCell className="py-3 text-slate-400 font-semibold uppercase text-xs tracking-wider">
+          <TableCell className="py-3 text-muted-foreground font-semibold uppercase text-xs tracking-wider">
             {d.paymentMethod}
           </TableCell>
         </TableRow>

@@ -1,4 +1,4 @@
-# Review JjsManage v2.9.0 🚀
+# Review JjsManage v3.0.1.0 🚀
 **Sistem Manajemen Konsinyasi Jajanan Subuh (Sukabumi)**
 
 JjsManage adalah aplikasi berbasis web modern (Next.js, Tailwind CSS, PostgreSQL, & Prisma) yang dirancang khusus untuk mengelola operasional toko konsinyasi makanan/kue subuh. Aplikasi ini menghubungkan pihak **Pengelola Toko (Admin/Kasir)** dengan **Mitra UMKM (Supplier)** secara transparan, real-time, dan mudah digunakan (mobile-first).

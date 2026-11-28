@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { format, startOfDay, endOfDay } from "date-fns";
 import { requireAuth } from "@/lib/api-auth";
+import { isDemoUser } from "@/lib/auth-utils";
 
 export async function GET(req: Request) {
   try {
-    const { response } = await requireAuth();
+    const { session, response } = await requireAuth({ allowDemo: true });
     if (response) return response;
+
+    if (isDemoUser(session?.user)) {
+      return NextResponse.json({ nextNumber: "002" });
+    }
 
     const { searchParams } = new URL(req.url);
     const dateStr = searchParams.get('date');

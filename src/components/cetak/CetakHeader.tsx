@@ -23,10 +23,10 @@ export function CetakHeader({
   return (
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 no-print">
       <div className="space-y-1">
-        <h2 className="text-3xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400">
+        <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-white dark:via-slate-100 dark:to-slate-400">
           {userRole === "ADMIN" ? "Kelola Label Harga" : "Input Label Harga"}
         </h2>
-        <p className="text-slate-400 text-sm font-medium">
+        <p className="text-muted-foreground text-sm font-medium">
           {userRole === "ADMIN" 
             ? "Kelola antrean label dari suplier dan lihat riwayat cetak." 
             : "Pilih produk dan tentukan jumlah label yang ingin dicetak oleh admin."}
@@ -48,9 +48,9 @@ export function CetakHeader({
             <Button
               onClick={() => document.getElementById("admin-print-history")?.scrollIntoView({ behavior: "smooth" })}
               variant="outline"
-              className="h-12 px-6 bg-slate-900/40 border border-white/5 rounded-2xl hover:bg-white/5 text-white gap-2 transition-all duration-300 hover:border-emerald-500/30 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:-translate-y-0.5 active:translate-y-0"
+              className="h-12 px-6 bg-card border border-border rounded-2xl hover:bg-muted text-foreground gap-2 transition-all duration-300 hover:border-emerald-500/30 hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0"
             >
-              <History className="w-4 h-4 text-emerald-400" />
+              <History className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
               <span>Riwayat</span>
             </Button>
             <Button

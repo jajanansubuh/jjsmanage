@@ -22,6 +22,7 @@ model Supplier {
   products          Product[]
   payouts           SupplierPayout[]
   users             User[]
+  pushSubscriptions PushSubscription[]
 }
 
 model LabelPrintHistory {
@@ -120,7 +121,8 @@ model User {
   supplierId           String?
   isCredentialsChanged Boolean   @default(false)
   permissions          Json?     @default("[]")
-  supplier             Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  supplier             Supplier?          @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  pushSubscriptions    PushSubscription[]
 
   @@index([supplierId])
 }
@@ -155,6 +157,24 @@ model MaintenanceLog {
   telegramUserId String?
   timestamp      DateTime  @default(now())
 }
+
+model PushSubscription {
+  id         String    @id @default(cuid())
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userId     String?
+  supplierId String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+  @@index([userId])
+}
+
 
 
 

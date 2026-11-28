@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import * as XLSX from "xlsx";
 import { revalidatePath } from "next/cache";
+import { requireNonDemoAction } from "@/lib/api-auth";
 
 // Helper: Normalize product name
 const normalizeProductName = (val: string | null | undefined) =>
@@ -51,6 +52,11 @@ async function syncProductsFromReportItems(
 
 export async function importDatabaseAction(formData: FormData) {
   try {
+    const auth = await requireNonDemoAction();
+    if (auth.error) {
+      return { error: auth.error };
+    }
+
     const file = formData.get("file") as File;
     if (!file) {
       return { error: "Tidak ada file yang dipilih" };

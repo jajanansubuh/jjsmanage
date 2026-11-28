@@ -125,12 +125,15 @@ export default function DepositsPage() {
       if (res.ok) {
         window.location.reload();
       } else {
-        alert("Gagal memvalidasi setoran massal.");
+        const { toast } = await import("sonner");
+        const errData = await res.json().catch(() => ({}));
+        toast.error(errData.error || "Gagal memvalidasi setoran massal.");
         setIsValidatingAll(false);
         setIsConfirmAllOpen(false);
       }
     } catch (e) {
-      alert("Terjadi kesalahan.");
+      const { toast } = await import("sonner");
+      toast.error("Terjadi kesalahan.");
       setIsValidatingAll(false);
       setIsConfirmAllOpen(false);
     }
@@ -148,8 +151,15 @@ export default function DepositsPage() {
         }),
       });
       if (res.ok) window.location.reload();
-      else alert("Gagal memvalidasi.");
-    } catch (e) { alert("Kesalahan sistem."); }
+      else {
+        const { toast } = await import("sonner");
+        const errData = await res.json().catch(() => ({}));
+        toast.error(errData.error || "Gagal memvalidasi.");
+      }
+    } catch (e) {
+      const { toast } = await import("sonner");
+      toast.error("Kesalahan sistem.");
+    }
   };
 
   const handleExportExcel = async () => {

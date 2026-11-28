@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/api-auth";
+import { isDemoUser } from "@/lib/auth-utils";
+import { DEMO_CASHIERS } from "@/lib/demo-data";
 
 export async function GET() {
   try {
-    const { response } = await requireAdmin();
+    const { session, response } = await requireAdmin({ allowDemo: true });
     if (response) return response;
+
+    if (isDemoUser(session?.user)) {
+      return NextResponse.json(DEMO_CASHIERS);
+    }
 
     const cashiers = await prisma.cashier.findMany({
       orderBy: { createdAt: "desc" },

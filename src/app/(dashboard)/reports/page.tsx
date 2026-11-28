@@ -183,26 +183,26 @@ export default function ReportsPage() {
 
       <Tabs defaultValue="transaksi" className="space-y-8" onValueChange={(val) => val && setActiveTab(val)}>
         <div className="overflow-x-auto pb-4 scrollbar-hide">
-          <TabsList className="bg-card/50 border border-white/5 p-4 md:p-5 rounded-[2rem] h-auto w-max flex items-center gap-3 min-w-full">
+          <TabsList className="bg-card border border-border p-3 md:p-4 rounded-[2rem] h-auto w-max flex items-center gap-3 min-w-full shadow-sm">
             <LayoutGroup id="reports-nav">
               {[
-                { id: "transaksi", label: "Transaksi", icon: FileText, color: "#2563eb", shadow: "shadow-blue-900/50" },
-                { id: "setoran", label: "Setoran", icon: Wallet, color: "#4f46e5", shadow: "shadow-indigo-900/50" },
-                { id: "tabungan", label: "Tabungan", icon: Coins, color: "#2563eb", shadow: "shadow-blue-900/50" },
-                { id: "potongan", label: "Potongan", icon: History, color: "#e11d48", shadow: "shadow-rose-900/50" },
-                { id: "produk", label: "Produk", icon: Package, color: "#059669", shadow: "shadow-emerald-900/50" },
+                { id: "transaksi", label: "Transaksi", icon: FileText, color: "#2563eb", shadow: "shadow-blue-500/20" },
+                { id: "setoran", label: "Setoran", icon: Wallet, color: "#4f46e5", shadow: "shadow-indigo-500/20" },
+                { id: "tabungan", label: "Tabungan", icon: Coins, color: "#2563eb", shadow: "shadow-blue-500/20" },
+                { id: "potongan", label: "Potongan", icon: History, color: "#e11d48", shadow: "shadow-rose-500/20" },
+                { id: "produk", label: "Produk", icon: Package, color: "#059669", shadow: "shadow-emerald-500/20" },
               ].map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
                   className={`relative !py-4.5 md:!py-5 px-6 md:px-8 rounded-2xl font-black text-sm md:text-base transition-colors duration-200 whitespace-nowrap overflow-visible data-[state=active]:!bg-transparent data-[state=inactive]:!bg-transparent ${
-                    activeTab === tab.id ? "!text-white" : "text-slate-500 hover:text-slate-300"
+                    activeTab === tab.id ? "!text-white" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {activeTab === tab.id && (
                     <motion.div
                       layoutId="activeTabIndicator"
-                      className={`absolute inset-0 rounded-2xl shadow-xl ${tab.shadow}`}
+                      className={`absolute inset-0 rounded-2xl shadow-sm ${tab.shadow}`}
                       style={{ backgroundColor: tab.color }}
                       animate={{ backgroundColor: tab.color }}
                       transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}

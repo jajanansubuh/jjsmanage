@@ -58,20 +58,20 @@ export function SupplierTable({
             <TableRow><TableCell colSpan={7} className="text-center py-20 text-slate-500 font-medium italic">{supplierSearch ? "Tidak ada suplier yang cocok dengan pencarian." : "Belum ada data suplier yang terdaftar."}</TableCell></TableRow>
           ) : (
             filteredSuppliers.map((s) => (
-              <TableRow key={s.id} className="border-white/5 hover:bg-white/2 transition-colors group">
+              <TableRow key={s.id} className="border-border hover:bg-muted/50 transition-colors group">
                 <TableCell 
-                  className="font-bold text-white py-4 px-8 group-hover:text-blue-400 transition-colors cursor-pointer"
+                  className="font-bold text-foreground py-4 px-8 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors cursor-pointer"
                   onClick={() => onSupplierClick(s)}
                 >
                   <div className="flex items-center gap-2">
                     {s.name}
-                    <Package className="w-3.5 h-3.5 text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <Package className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </TableCell>
-                <TableCell className="text-slate-400 font-medium">{s.ownerName || "-"}</TableCell>
-                <TableCell className="text-slate-400 font-medium">{s.bankName || "-"}</TableCell>
-                <TableCell className="font-mono text-sm text-slate-500 group-hover:text-slate-300 transition-colors">{s.accountNumber || "-"}</TableCell>
-                <TableCell className="text-right font-black text-emerald-400 group-hover:scale-105 transition-transform origin-right">
+                <TableCell className="text-slate-700 dark:text-slate-400 font-medium">{s.ownerName || "-"}</TableCell>
+                <TableCell className="text-slate-700 dark:text-slate-400 font-medium">{s.bankName || "-"}</TableCell>
+                <TableCell className="font-mono text-sm text-slate-700 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-300 transition-colors">{s.accountNumber || "-"}</TableCell>
+                <TableCell className="text-right font-black text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform origin-right">
                   {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(s.balance)}
                 </TableCell>
                 <TableCell className="text-center py-4">

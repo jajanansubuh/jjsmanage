@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { getSession } from "@/lib/auth-utils";
+import { getSession, isDemoUser } from "@/lib/auth-utils";
 import { requireAdmin } from "@/lib/api-auth";
+import { DEMO_PRODUCTS, DEMO_SUPPLIER_ID } from "@/lib/demo-data";
 
 const normalizeProductName = (val: string | null | undefined) =>
   String(val || "")
@@ -21,6 +22,35 @@ export async function GET(req: Request) {
     // Check session for Role Based Access
     const session = await getSession();
     const isSupplier = session?.user?.role?.toUpperCase() === "SUPPLIER";
+
+    if (isDemoUser(session?.user)) {
+      let demoList = [...DEMO_PRODUCTS];
+      if (isSupplier) {
+        demoList = demoList.filter((p) => p.supplierId === DEMO_SUPPLIER_ID);
+      } else if (targetSupplierId) {
+        demoList = demoList.filter((p) => p.supplierId === targetSupplierId);
+      }
+
+      if (forLookup) {
+        return NextResponse.json(
+          demoList.map((p) => ({
+            id: p.id,
+            name: p.name,
+            code: p.code,
+            supplierId: p.supplierId,
+            supplier: p.supplier,
+          }))
+        );
+      }
+
+      if (targetName) {
+        const normalized = normalizeProductName(targetName);
+        const found = demoList.find((p) => normalizeProductName(p.name) === normalized);
+        return NextResponse.json(found ? [{ id: found.id, name: found.name, code: found.code }] : []);
+      }
+
+      return NextResponse.json(demoList);
+    }
     
     if (forLookup) {
       const where = isSupplier

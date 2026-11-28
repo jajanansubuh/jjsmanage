@@ -4,13 +4,14 @@ import "./globals.css";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "800", "900"],
   variable: "--font-dm-sans",
 });
 
 import { Toaster } from "@/components/ui/sonner";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { FloatingThemeToggle } from "@/components/theme/floating-theme-toggle";
 
 export const metadata: Metadata = {
   title: "JjsManage - Solusi Manajemen Konsinyasi",
@@ -63,13 +64,22 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${dmSans.variable} h-full antialiased dark`}
+      className={`${dmSans.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-background font-sans">
-        {children}
-        <Toaster position="top-right" richColors />
-        <PWAInstallPrompt />
-        <ServiceWorkerRegister />
+      <body className="min-h-full bg-background text-foreground font-sans transition-colors duration-200">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster position="top-right" richColors />
+          <PWAInstallPrompt />
+          <ServiceWorkerRegister />
+          <FloatingThemeToggle />
+        </ThemeProvider>
       </body>
     </html>
   );

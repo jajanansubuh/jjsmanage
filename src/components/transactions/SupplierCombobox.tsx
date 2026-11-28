@@ -45,10 +45,10 @@ export function SupplierCombobox({
 
   return (
     <Combobox value={value} onValueChange={(val) => onValueChange(val || "")}>
-      <ComboboxTrigger id={id} onKeyDown={onKeyDown} className="w-full bg-white/5 border-white/10 h-10 text-white hover:bg-white/10 transition-all">
+      <ComboboxTrigger id={id} onKeyDown={onKeyDown} className="w-full bg-card border-border h-10 text-foreground hover:bg-muted transition-all">
         {suppliers.find(s => s.id === value)?.name || "Pilih Suplier"}
       </ComboboxTrigger>
-      <ComboboxContent className="w-[300px] bg-popover/95 backdrop-blur-xl border-border p-2 shadow-2xl">
+      <ComboboxContent className="w-[300px] bg-popover/95 backdrop-blur-xl border-border p-2 shadow-lg">
         <div className="flex items-center border-b border-border mb-2 px-2 pb-2">
           <Search className="w-4 h-4 mr-2 text-muted-foreground" />
           <input
@@ -56,7 +56,7 @@ export function SupplierCombobox({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari suplier..."
-            className="border-none focus-visible:outline-none h-8 p-0 bg-transparent text-white flex-1 placeholder:text-muted-foreground"
+            className="border-none focus-visible:outline-none h-8 p-0 bg-transparent text-foreground flex-1 placeholder:text-muted-foreground"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
@@ -67,7 +67,7 @@ export function SupplierCombobox({
             filtered.map((s) => (
               <ComboboxItem key={s.id} value={s.id} className="cursor-pointer hover:bg-accent data-[highlighted]:bg-accent py-2 px-3 rounded-md transition-colors">
                 <div className="flex flex-col">
-                  <span className="font-semibold text-white">{s.name}</span>
+                  <span className="font-semibold text-foreground">{s.name}</span>
                   <span className="text-[10px] text-muted-foreground uppercase tracking-tight">{s.ownerName || "-"}</span>
                 </div>
               </ComboboxItem>

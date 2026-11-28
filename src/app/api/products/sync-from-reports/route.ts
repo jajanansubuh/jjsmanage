@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getSession } from "@/lib/auth-utils";
+import { requireAdmin } from "@/lib/api-auth";
 
 const normalizeProductName = (val: string | null | undefined) =>
   String(val || "")
@@ -11,13 +11,8 @@ const normalizeProductName = (val: string | null | undefined) =>
 
 export async function POST() {
   try {
-    const session = await getSession();
-    if (!session || session.user?.role?.toUpperCase() !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Akses ditolak: Hanya Admin yang dapat sync produk" },
-        { status: 403 }
-      );
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     // Get all unique products from ConsignmentReport items
     const reports = await prisma.consignmentReport.findMany({

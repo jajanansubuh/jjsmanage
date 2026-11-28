@@ -168,7 +168,8 @@ export default function MasterDataPage() {
         setIsSupplierDialogOpen(false);
         refresh();
       } else {
-        toast.error("Gagal menambahkan suplier");
+        const errData = await res.json().catch(() => ({}));
+        toast.error(errData.error || "Gagal menambahkan suplier");
       }
     } catch (error) {
       toast.error("Terjadi kesalahan");
@@ -187,7 +188,8 @@ export default function MasterDataPage() {
         setIsManageDialogOpen(false);
         refresh();
       } else {
-        toast.error("Gagal memperbarui suplier");
+        const errData = await res.json().catch(() => ({}));
+        toast.error(errData.error || "Gagal memperbarui suplier");
       }
     } catch (error) {
       toast.error("Terjadi kesalahan");
@@ -239,7 +241,8 @@ export default function MasterDataPage() {
         setIsCashierDialogOpen(false);
         refresh();
       } else {
-        toast.error("Gagal menambahkan kasir");
+        const errData = await res.json().catch(() => ({}));
+        toast.error(errData.error || "Gagal menambahkan kasir");
       }
     } catch (error) {
       toast.error("Terjadi kesalahan");
@@ -249,14 +252,14 @@ export default function MasterDataPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
-        <h2 className="text-3xl font-black tracking-tight text-white">Data Master</h2>
+        <h2 className="text-3xl font-black tracking-tight text-foreground">Data Master</h2>
         <p className="text-muted-foreground">Kelola data suplier, kasir, dan produk sistem Anda.</p>
       </div>
 
       <MasterTabs 
         supplierContent={
-          <Card className="overflow-hidden border border-white/10 bg-zinc-950 rounded-2xl shadow-sm">
-            <CardHeader className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between border-b border-white/10 bg-zinc-900/50 p-4 sm:p-6 gap-4">
+          <Card className="overflow-hidden border border-border bg-card rounded-2xl shadow-sm">
+            <CardHeader className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between border-b border-border bg-muted/40 p-4 sm:p-6 gap-4">
               <div>
                 <CardTitle className="text-lg sm:text-xl font-bold text-foreground">Daftar Suplier</CardTitle>
                 <CardDescription className="text-muted-foreground text-xs sm:text-sm mt-0.5">Kelola informasi UMKM, pemilik, dan Pendapatan bagi hasil.</CardDescription>
@@ -308,8 +311,8 @@ export default function MasterDataPage() {
           </Card>
         }
         cashierContent={
-          <Card className="overflow-hidden border border-white/10 bg-zinc-950 rounded-2xl shadow-sm">
-            <CardHeader className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between border-b border-white/10 bg-zinc-900/50 p-4 sm:p-6 gap-4">
+          <Card className="overflow-hidden border border-border bg-card rounded-2xl shadow-sm">
+            <CardHeader className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between border-b border-border bg-muted/40 p-4 sm:p-6 gap-4">
               <div>
                 <CardTitle className="text-lg sm:text-xl font-bold text-foreground">Daftar Kasir</CardTitle>
                 <CardDescription className="text-muted-foreground text-xs sm:text-sm mt-0.5">Daftar kasir yang memiliki akses ke sistem.</CardDescription>

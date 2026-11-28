@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { sendPushToSupplier, formatRupiah } from "@/lib/push-notifications";
+import { requireAdmin } from "@/lib/api-auth";
+import { isDemoUser } from "@/lib/auth-utils";
+import { getDemoPayoutsResponse } from "@/lib/demo-data";
 
 export async function GET(request: Request) {
   try {
@@ -8,6 +12,12 @@ export async function GET(request: Request) {
 
     const { getSession } = await import("@/lib/auth-utils");
     const session = await getSession();
+
+    if (isDemoUser(session?.user)) {
+      return NextResponse.json(
+        getDemoPayoutsResponse(session?.user?.role === "SUPPLIER", supplierId)
+      );
+    }
 
     if (session?.user?.role === "SUPPLIER") {
       supplierId = session.user.supplierId;
@@ -35,12 +45,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-
-    if (session?.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     const { supplierId, amount, notes, date } = await request.json();
 
@@ -70,6 +76,24 @@ export async function POST(request: Request) {
 
       return payout;
     });
+
+    // Send push notification to supplier for payout
+    try {
+      const supplier = await prisma.supplier.findUnique({
+        where: { id: supplierId },
+        select: { name: true, balance: true },
+      });
+      if (supplier) {
+        await sendPushToSupplier(supplierId, {
+          title: "💸 Pencairan Saldo Berhasil",
+          body: `Pencairan: ${formatRupiah(amount)}\nSisa Saldo: ${formatRupiah(supplier.balance)}`,
+          url: "/payouts",
+          tag: `payout-${supplierId}-${Date.now()}`,
+        });
+      }
+    } catch (pushErr) {
+      console.error("Error sending push notification for payout:", pushErr);
+    }
 
     return NextResponse.json(result);
   } catch (error) {

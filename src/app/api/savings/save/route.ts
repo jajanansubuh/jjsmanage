@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
 import { revalidatePath } from "next/cache";
+import { sendPushToSupplier, formatRupiah } from "@/lib/push-notifications";
 
 export async function POST(req: Request) {
   try {
@@ -184,6 +185,28 @@ export async function POST(req: Request) {
     revalidatePath("/reports");
     revalidatePath("/master");
     revalidatePath("/");
+
+    // Send push notification to suppliers for updated savings
+    try {
+      for (const item of itemsToProcess) {
+        if (Number(item.tabungan || 0) > 0) {
+          const supplier = await prisma.supplier.findUnique({
+            where: { id: item.supplierId },
+            select: { name: true, balance: true },
+          });
+          if (supplier) {
+            await sendPushToSupplier(item.supplierId, {
+              title: "🪙 Tabungan Berhasil Disimpan",
+              body: `Tabungan: ${formatRupiah(item.tabungan)}\nSaldo Terkini: ${formatRupiah(supplier.balance)}`,
+              url: "/savings",
+              tag: `savings-${item.supplierId}-${Date.now()}`,
+            });
+          }
+        }
+      }
+    } catch (pushErr) {
+      console.error("Error sending push notification for savings:", pushErr);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

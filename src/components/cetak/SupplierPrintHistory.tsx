@@ -74,24 +74,24 @@ export function SupplierPrintHistory() {
   }, [searchTerm]);
 
   return (
-    <div className="space-y-4 pt-4 border-t border-white/5">
+    <div className="space-y-4 pt-4 border-t border-border">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
-            <History className="w-5 h-5 text-purple-400" />
+            <History className="w-5 h-5 text-purple-500 dark:text-purple-400" />
           </div>
           <div>
-            <h3 className="text-xl font-black text-white tracking-tight">Permintaan Label Aktif</h3>
-            <p className="text-slate-500 text-xs font-medium">Log antrean cetak Anda yang sedang diajukan dan menunggu dicetak oleh Admin.</p>
+            <h3 className="text-xl font-black text-foreground tracking-tight">Permintaan Label Aktif</h3>
+            <p className="text-muted-foreground text-xs font-medium">Log antrean cetak Anda yang sedang diajukan dan menunggu dicetak oleh Admin.</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="relative w-full sm:w-60 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-purple-400 transition-colors" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-purple-500 transition-colors" />
             <Input
               placeholder="Cari riwayat..."
-              className="pl-9 pr-3 h-10 bg-slate-950/40 border-white/5 rounded-xl focus:ring-purple-500/20 focus:border-purple-500/50 transition-all font-medium text-white text-xs"
+              className="pl-9 pr-3 h-10 bg-card border-border rounded-xl focus:ring-purple-500/20 focus:border-purple-500/50 transition-all font-medium text-foreground text-xs"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -100,24 +100,24 @@ export function SupplierPrintHistory() {
             variant="outline" 
             size="icon" 
             onClick={fetchHistory}
-            className="h-10 w-10 bg-slate-900/40 border-white/5 text-slate-400 hover:text-white rounded-xl"
+            className="h-10 w-10 bg-card border-border text-muted-foreground hover:text-foreground rounded-xl"
             disabled={loading}
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-purple-400" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-purple-500 dark:text-purple-400" : ""}`} />
           </Button>
         </div>
       </div>
 
-      <Card className="border-white/5 bg-slate-900/40 backdrop-blur-xl rounded-2xl overflow-hidden shadow-2xl">
+      <Card className="border-border bg-card rounded-2xl overflow-hidden shadow-xs">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-white/2">
-                <TableRow className="border-white/5 hover:bg-transparent">
-                  <TableHead className="py-4 px-6 font-black text-[9px] uppercase tracking-[0.2em] text-slate-500">Tanggal Diajukan</TableHead>
-                  <TableHead className="py-4 font-black text-[9px] uppercase tracking-[0.2em] text-slate-500">Nama Barang</TableHead>
-                  <TableHead className="py-4 font-black text-[9px] uppercase tracking-[0.2em] text-slate-500 text-center">Barcode</TableHead>
-                  <TableHead className="py-4 text-center font-black text-[9px] uppercase tracking-[0.2em] text-slate-500">Jumlah (Qty)</TableHead>
+              <TableHeader className="bg-muted/50">
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="py-4 px-6 font-black text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Tanggal Diajukan</TableHead>
+                  <TableHead className="py-4 font-black text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Nama Barang</TableHead>
+                  <TableHead className="py-4 font-black text-[9px] uppercase tracking-[0.2em] text-muted-foreground text-center">Barcode</TableHead>
+                  <TableHead className="py-4 text-center font-black text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Jumlah (Qty)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -126,36 +126,36 @@ export function SupplierPrintHistory() {
                     <TableCell colSpan={4} className="text-center py-16">
                       <div className="flex flex-col items-center justify-center gap-3">
                         <div className="w-8 h-8 border-3 border-purple-500 border-t-transparent rounded-full animate-spin" />
-                        <span className="text-xs text-slate-500 font-medium">Memuat antrean...</span>
+                        <span className="text-xs text-muted-foreground font-medium">Memuat antrean...</span>
                       </div>
                     </TableCell>
                   </TableRow>
                 ) : filteredHistory.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-16 text-slate-500 text-xs font-medium italic">
+                    <TableCell colSpan={4} className="text-center py-16 text-muted-foreground text-xs font-medium italic">
                       Belum ada permintaan label aktif.
                     </TableCell>
                   </TableRow>
                 ) : (
                   paginatedHistory.map((item) => (
-                    <TableRow key={item.id} className="border-white/5 hover:bg-white/1 transition-all duration-200 group">
+                    <TableRow key={item.id} className="border-border hover:bg-muted/30 transition-all duration-200 group">
                       <TableCell className="py-4 px-6">
-                        <span className="font-bold text-slate-400 text-xs group-hover:text-slate-300">
+                        <span className="font-bold text-muted-foreground text-xs group-hover:text-foreground">
                           {format(new Date(item.createdAt), "dd MMM yyyy, HH:mm", { locale: localeId })}
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className="font-black text-sm text-white uppercase group-hover:text-purple-400 transition-colors">
+                        <span className="font-black text-sm text-foreground uppercase group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
                           {item.name}
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <span className="font-mono text-slate-400 text-xs font-bold group-hover:text-slate-300">
+                        <span className="font-mono text-muted-foreground text-xs font-bold group-hover:text-foreground">
                           {item.code || "—"}
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <span className="font-bold text-white text-xs bg-slate-950/60 py-1 px-3 rounded-full border border-white/5">
+                        <span className="font-bold text-foreground text-xs bg-muted py-1 px-3 rounded-full border border-border">
                           {item.qty} pcs
                         </span>
                       </TableCell>
@@ -167,7 +167,7 @@ export function SupplierPrintHistory() {
           </div>
           
           {filteredHistory.length > itemsPerPage && (
-            <div className="flex items-center justify-between px-6 py-4 border-t border-white/5 bg-slate-950/20">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-muted/20">
               <span className="text-xs text-slate-500 font-medium">Halaman {page} dari {totalPages}</span>
               <div className="flex gap-2">
                 <Button 

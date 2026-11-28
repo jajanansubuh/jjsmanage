@@ -190,7 +190,7 @@ export function MasterProductsTable({
                   <TableCell className="text-slate-400 font-mono font-medium text-xs py-3.5">
                     {product.code || "-"}
                   </TableCell>
-                  <TableCell className="text-slate-200 font-bold text-sm py-3.5">
+                  <TableCell className="text-foreground font-bold text-sm py-3.5">
                     {product.name}
                   </TableCell>
                   <TableCell className="text-slate-400 font-bold text-[11px] uppercase tracking-tighter py-3.5">

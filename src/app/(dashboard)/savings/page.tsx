@@ -416,15 +416,15 @@ export default function SavingsPage() {
               setStartDate(start);
               setEndDate(end);
             }}
-            className="w-full sm:w-auto h-12 bg-slate-950/40"
+            className="w-full sm:w-auto h-12"
           />
 
           {role !== "SUPPLIER" && (
             <div className="relative group w-full sm:w-64">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-slate-500 group-focus-within:text-blue-400 transition-colors" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground group-focus-within:text-blue-500 transition-colors" />
               <Input
                 placeholder="Cari Mitra / Pemilik..."
-                className="pl-11 pr-4 h-12 bg-slate-950/50 border-white/5 rounded-2xl focus:ring-blue-500/20 focus:border-blue-500/50 transition-all font-medium text-white w-full"
+                className="pl-11 pr-4 h-12 bg-card border-border rounded-2xl focus:ring-blue-500/20 focus:border-blue-500/50 transition-all font-medium text-foreground w-full"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -434,16 +434,16 @@ export default function SavingsPage() {
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <Button
               onClick={handlePrint}
-              className="h-12 bg-white/5 hover:bg-white/10 text-white font-bold border border-white/10 rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none"
+              className="h-12 bg-card hover:bg-muted text-foreground font-bold border border-border rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none shadow-sm cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-purple-400" /> Cetak
+              <Printer className="w-4 h-4 text-purple-500 dark:text-purple-400" /> Cetak
             </Button>
 
             <Button
               onClick={handleExport}
-              className="h-12 bg-white/5 hover:bg-white/10 text-white font-bold border border-white/10 rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none"
+              className="h-12 bg-card hover:bg-muted text-foreground font-bold border border-border rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none shadow-sm cursor-pointer"
             >
-              <Download className="w-4 h-4 text-blue-400" /> Export
+              <Download className="w-4 h-4 text-blue-500 dark:text-blue-400" /> Export
             </Button>
           </div>
         </div>
@@ -673,50 +673,50 @@ export default function SavingsPage() {
         <div className="px-4 md:px-0 space-y-6">
           {/* Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-zinc-950/80 border border-white/10 rounded-2xl p-5 md:p-6 shadow-md flex items-center justify-between">
+            <div className="bg-card dark:bg-zinc-950/80 border border-border dark:border-white/10 rounded-2xl p-5 md:p-6 shadow-sm flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total Akumulasi Tabungan</span>
-                <span className="text-2xl md:text-3xl font-extrabold text-white tracking-tight tabular-nums block mt-1.5">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Total Akumulasi Tabungan</span>
+                <span className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight tabular-nums block mt-1.5">
                   {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(adminTotals.totalSavings)}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 shrink-0">
+              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 dark:text-blue-400 shrink-0">
                 <Coins className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="bg-zinc-950/80 border border-white/10 rounded-2xl p-5 md:p-6 shadow-md flex items-center justify-between">
+            <div className="bg-card dark:bg-zinc-950/80 border border-border dark:border-white/10 rounded-2xl p-5 md:p-6 shadow-sm flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Supplier Memiliki Tabungan</span>
-                <span className="text-2xl md:text-3xl font-extrabold text-white tracking-tight tabular-nums block mt-1.5">
-                  {adminTotals.supplierCount} <span className="text-sm font-semibold text-slate-400">Supplier</span>
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Supplier Memiliki Tabungan</span>
+                <span className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight tabular-nums block mt-1.5">
+                  {adminTotals.supplierCount} <span className="text-sm font-semibold text-muted-foreground">Supplier</span>
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 shrink-0">
+              <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 dark:text-blue-400 shrink-0">
                 <UserIcon className="w-6 h-6" />
               </div>
             </div>
           </div>
 
-          <Card className="border-white/10 bg-zinc-950 rounded-2xl overflow-hidden shadow-sm">
+          <Card className="border-border dark:border-white/10 bg-card dark:bg-zinc-950 rounded-2xl overflow-hidden shadow-sm">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-zinc-900/90 border-b border-white/10">
-                    <TableRow className="border-white/10 hover:bg-transparent">
+                  <TableHeader className="bg-muted/80 dark:bg-zinc-900/90 border-b border-border dark:border-white/10">
+                    <TableRow className="border-border hover:bg-transparent">
                       <TableHead className="py-4 px-6 cursor-pointer group" onClick={() => handleSort("name")}>
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Nama Mitra <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-blue-400 transition-colors" />
+                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Nama Mitra <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-blue-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 cursor-pointer group" onClick={() => handleSort("ownerName")}>
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Pemilik <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-blue-400 transition-colors" />
+                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Pemilik <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-blue-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 px-6 text-right cursor-pointer group" onClick={() => handleSort("totalSavings")}>
-                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Total Tabungan <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-blue-400 transition-colors" />
+                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Total Tabungan <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-blue-500 transition-colors" />
                         </div>
                       </TableHead>
                     </TableRow>
@@ -724,7 +724,7 @@ export default function SavingsPage() {
                   <TableBody>
                     {paginatedAdminData.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center py-24 text-slate-500 font-medium italic">
+                        <TableCell colSpan={3} className="text-center py-24 text-muted-foreground font-medium italic">
                           Tidak ada data tabungan mitra.
                         </TableCell>
                       </TableRow>
@@ -732,13 +732,13 @@ export default function SavingsPage() {
                       paginatedAdminData.map((item) => (
                         <TableRow
                           key={item.id}
-                          className="border-b border-white/5 hover:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
+                          className="border-b border-border hover:bg-muted/50 transition-colors duration-150 cursor-pointer"
                           onClick={() => handleOpenSupplierHistory(item)}
                         >
-                          <TableCell className="py-4 px-6 font-bold text-white text-sm uppercase">
+                          <TableCell className="py-4 px-6 font-bold text-foreground text-sm uppercase">
                             {item.name}
                           </TableCell>
-                          <TableCell className="py-4 font-medium text-slate-300 text-sm">
+                          <TableCell className="py-4 font-medium text-slate-700 dark:text-slate-300 text-sm">
                             {item.ownerName}
                           </TableCell>
                           <TableCell className="py-4 px-6 text-right font-black text-blue-400 text-base tabular-nums">

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/api-auth";
+import { isDemoUser } from "@/lib/auth-utils";
+import { getDemoReportsResponse } from "@/lib/demo-data";
 // Refresh schema context
 
 type ReportWithSupplier = Prisma.ConsignmentReportGetPayload<{ include: { supplier: true } }>;
@@ -66,7 +68,27 @@ export async function GET(req: Request) {
     // Check session for Role Based Access
     const { getSession } = await import("@/lib/auth-utils");
     const session = await getSession();
-    
+
+    const page = parseInt(searchParams.get('page') || '1');
+    const limit = parseInt(searchParams.get('limit') || '1000'); // Increased to 1000 to avoid cutting off data
+
+    if (isDemoUser(session?.user)) {
+      return NextResponse.json(
+        getDemoReportsResponse({
+          supplierId,
+          noteNumber,
+          deductionNoteNumber,
+          savingsNoteNumber,
+          date,
+          startDate,
+          endDate,
+          page,
+          limit,
+          isSupplierRole: session?.user?.role?.toUpperCase() === "SUPPLIER",
+        })
+      );
+    }
+
     if (session?.user?.role?.toUpperCase() === "SUPPLIER") {
       supplierId = session.user.supplierId || "INVALID_SUPPLIER_ID"; // Force their own supplierId
       date = null;
@@ -89,8 +111,6 @@ export async function GET(req: Request) {
       };
     }
 
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '1000'); // Increased to 1000 to avoid cutting off data
     const skip = (page - 1) * limit;
 
 

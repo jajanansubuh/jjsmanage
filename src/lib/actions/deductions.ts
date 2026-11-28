@@ -2,9 +2,15 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { requireNonDemoAction } from "@/lib/api-auth";
 
 export async function updateDeductionsAction(data: { id: string, serviceCharge: number, kukuluban: number, tabungan: number }[]) {
   try {
+    const auth = await requireNonDemoAction();
+    if (auth.error) {
+      return { error: auth.error };
+    }
+
     await prisma.$transaction(async (tx) => {
       for (const item of data) {
         // Get old report to calculate balance adjustment
@@ -82,6 +88,11 @@ export async function updateAggregatedDeductionsAction(data: {
   deductionNoteNumber?: string
 }[]) {
   try {
+    const auth = await requireNonDemoAction();
+    if (auth.error) {
+      return { error: auth.error };
+    }
+
     await prisma.$transaction(async (tx) => {
       for (const item of data) {
         // 1. Find all reports for this supplier in the range

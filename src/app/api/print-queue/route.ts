@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { sendPushToSupplier } from "@/lib/push-notifications";
+import { requireAuth } from "@/lib/api-auth";
+import { isDemoUser } from "@/lib/auth-utils";
+import { getDemoPrintQueueResponse } from "@/lib/demo-data";
 
 export async function GET(req: Request) {
   try {
@@ -7,9 +11,14 @@ export async function GET(req: Request) {
     const session = await getSession();
     if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") || "PENDING";
+
+    if (isDemoUser(session.user)) {
+      return NextResponse.json(
+        getDemoPrintQueueResponse(status, session.user.role === "SUPPLIER")
+      );
+    }
 
     const where: { status?: string; supplierId?: string } = {};
     if (status !== "ALL") {
@@ -35,9 +44,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { session, response } = await requireAuth();
+    if (response || !session) return response!;
 
     const items = await req.json(); // Array of { name, code, qty, supplierId? }
 
@@ -77,9 +85,8 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { session, response } = await requireAuth();
+    if (response || !session) return response!;
 
     const { id, status, qty, all } = await req.json();
 
@@ -126,6 +133,26 @@ export async function PUT(req: Request) {
         return updated.count;
       });
 
+      // Send push notification to suppliers for completed batch prints
+      try {
+        if (pendingItems.length > 0) {
+          const groupedCount = new Map<string, number>();
+          for (const item of pendingItems) {
+            groupedCount.set(item.supplierId, (groupedCount.get(item.supplierId) || 0) + item.qty);
+          }
+          for (const [supplierId, totalQty] of groupedCount.entries()) {
+            sendPushToSupplier(supplierId, {
+              title: "🏷️ Barcode Selesai Dicetak",
+              body: `Total ${totalQty} pcs label barcode produk Anda telah selesai dicetak.`,
+              url: "/cetak",
+              tag: `print-batch-${supplierId}-${Date.now()}`,
+            }).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.error("Error sending push notification for batch print:", err);
+      }
+
       return NextResponse.json({ message: "All items marked as done", count });
     }
 
@@ -152,6 +179,18 @@ export async function PUT(req: Request) {
             }
           })
         ]);
+
+        // Send push notification to supplier for single item print
+        try {
+          sendPushToSupplier(item.supplierId, {
+            title: "🏷️ Barcode Selesai Dicetak",
+            body: `Label "${item.name}" (${item.qty} pcs) telah selesai dicetak.`,
+            url: "/cetak",
+            tag: `print-single-${item.supplierId}-${Date.now()}`,
+          }).catch(() => {});
+        } catch (err) {
+          console.error("Error sending push notification for single print:", err);
+        }
 
         return NextResponse.json({ message: "Marked as done and recorded in history" });
       }
@@ -199,9 +238,8 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { session, response } = await requireAuth();
+    if (response || !session) return response!;
 
     const { id, all } = await req.json();
 

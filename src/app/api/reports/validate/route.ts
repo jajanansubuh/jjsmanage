@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/api-auth";
 
 export async function POST(req: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-
-    if (session?.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     const { supplierId, supplierIds, startDate, endDate } = await req.json();
 

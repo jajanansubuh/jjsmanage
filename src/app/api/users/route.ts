@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { getSession } from "@/lib/auth-utils";
+import { requireAdmin } from "@/lib/api-auth";
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (session?.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     const users = await prisma.user.findMany({
       include: {
@@ -38,10 +36,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const session = await getSession();
-    if (session?.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     const data = await req.json();
     const { username, password, name, role, supplierId, permissions } = data;
@@ -57,6 +53,11 @@ export async function POST(req: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    let userPermissions = Array.isArray(permissions) ? [...permissions] : [];
+    if (role === "SUPPLIER" && userPermissions.length > 0 && !userPermissions.includes("/panduan")) {
+      userPermissions.push("/panduan");
+    }
+
     const user = await prisma.user.create({
       data: {
         username,
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
         name,
         role: role || "ADMIN",
         supplierId: supplierId || null,
-        permissions: permissions || [],
+        permissions: userPermissions,
       },
     });
 

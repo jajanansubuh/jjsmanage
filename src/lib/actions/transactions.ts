@@ -3,6 +3,8 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { saveTransactionSchema, SaveTransactionData } from "@/lib/validations/transaction";
+import { sendPushToSupplier, formatRupiah } from "@/lib/push-notifications";
+import { requireNonDemoAction } from "@/lib/api-auth";
 
 // Helper: Normalize product name
 const normalizeProductName = (val: string | null | undefined) =>
@@ -52,6 +54,11 @@ async function syncProductsFromReportItems(
 
 export async function saveTransactionAction(rawData: any) {
   try {
+    const auth = await requireNonDemoAction();
+    if (auth.error) {
+      return { error: auth.error };
+    }
+
     // 1. Zod Validation
     const validationResult = saveTransactionSchema.safeParse(rawData);
     if (!validationResult.success) {
@@ -81,6 +88,16 @@ export async function saveTransactionAction(rawData: any) {
     }
 
     const targetDate = data.date ? new Date(data.date) : new Date();
+
+    // 3. Pre-calculate new balance additions per supplier
+    const newBalanceMap = new Map<string, number>();
+    for (const r of validRows) {
+      const profit = Number(r.profit80) || 0;
+      newBalanceMap.set(
+        r.supplierId,
+        (newBalanceMap.get(r.supplierId) || 0) + profit
+      );
+    }
 
     await prisma.$transaction(
       async (tx) => {
@@ -157,15 +174,6 @@ export async function saveTransactionAction(rawData: any) {
         }
 
         // 3. Update new balances
-        const newBalanceMap = new Map<string, number>();
-        for (const r of validRows) {
-          const profit = Number(r.profit80) || 0;
-          newBalanceMap.set(
-            r.supplierId,
-            (newBalanceMap.get(r.supplierId) || 0) + profit
-          );
-        }
-
         for (const [supplierId, totalProfit] of newBalanceMap) {
           await tx.supplier.update({
             where: { id: supplierId },
@@ -182,6 +190,28 @@ export async function saveTransactionAction(rawData: any) {
     revalidatePath("/reports");
     revalidatePath("/master");
     revalidatePath("/");
+
+    // Send push notification to involved suppliers
+    try {
+      for (const [supplierId, profit] of newBalanceMap) {
+        const supplier = await prisma.supplier.findUnique({
+          where: { id: supplierId },
+          select: { name: true, balance: true },
+        });
+
+        if (supplier) {
+          const balanceNum = Number(supplier.balance);
+          await sendPushToSupplier(supplierId, {
+            title: "💰 Transaksi Baru Berhasil Diinput",
+            body: `Nota: ${data.noteNumber || "-"}\nBagi Hasil: ${formatRupiah(profit)}\nSaldo Terkini: ${formatRupiah(balanceNum)}`,
+            url: "/payouts",
+            tag: `tx-${data.noteNumber}-${supplierId}`,
+          });
+        }
+      }
+    } catch (pushErr) {
+      console.error("Error sending push notifications for transaction:", pushErr);
+    }
 
     return { success: true, noteNumber: data.noteNumber };
   } catch (error) {

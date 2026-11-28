@@ -49,8 +49,8 @@ export function ProductFilters({
           variant={isAllSelected ? "default" : "outline"}
           className={`w-full sm:w-auto h-10 shrink-0 whitespace-nowrap transition-all rounded-xl cursor-pointer ${
             isAllSelected
-              ? "bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-lg shadow-emerald-950/50"
-              : "bg-slate-900/40 border-white/5 text-slate-400 hover:text-white"
+              ? "bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-sm"
+              : "bg-card border border-border text-foreground hover:bg-muted"
           }`}
         >
           <Globe className="w-4 h-4 mr-2" />
@@ -61,12 +61,12 @@ export function ProductFilters({
         <div className="flex items-center gap-2 w-full lg:w-auto lg:ml-auto">
           <Popover>
             <PopoverTrigger
-              className="h-10 px-4 bg-slate-950/50 border border-white/5 text-slate-300 hover:text-white hover:bg-white/5 rounded-xl flex items-center gap-2 whitespace-nowrap text-xs font-bold transition-all cursor-pointer"
+              className="h-10 px-4 bg-card border border-border text-foreground hover:bg-muted rounded-xl flex items-center gap-2 whitespace-nowrap text-xs font-bold transition-all cursor-pointer"
             >
-              <Filter className="w-3.5 h-3.5 text-emerald-400" />
+              <Filter className="w-3.5 h-3.5 text-emerald-500" />
               <span>Cari di: {scopeLabels[searchScope]}</span>
             </PopoverTrigger>
-            <PopoverContent className="w-48 p-1.5 bg-slate-950/95 backdrop-blur-xl border border-white/10 text-white rounded-xl shadow-2xl z-50">
+            <PopoverContent className="w-48 p-1.5 bg-popover border border-border text-popover-foreground rounded-xl shadow-lg z-50">
               <div className="space-y-1">
                 {(Object.keys(scopeLabels) as Array<keyof typeof scopeLabels>).map((scope) => (
                   <button
@@ -74,8 +74,8 @@ export function ProductFilters({
                     onClick={() => setSearchScope(scope)}
                     className={`w-full text-left px-3 py-2 text-xs font-black rounded-lg transition-all cursor-pointer ${
                       searchScope === scope
-                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-900/20"
-                        : "text-slate-400 hover:bg-white/5 hover:text-white"
+                        ? "bg-emerald-600 text-white shadow-sm"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                   >
                     {scopeLabels[scope]}
@@ -86,7 +86,7 @@ export function ProductFilters({
           </Popover>
 
           <div className="relative group w-full lg:w-72">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-emerald-400 transition-colors" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
             <Input
               placeholder={
                 searchScope === "name"
@@ -95,7 +95,7 @@ export function ProductFilters({
                   ? "Cari nama supplier..."
                   : "Cari produk..."
               }
-              className="pl-11 pr-4 w-full h-10 border-white/5 focus:ring-emerald-500/20 focus:border-emerald-500/50"
+              className="pl-11 pr-4 w-full h-10 border-border focus:ring-emerald-500/20 focus:border-emerald-500/50"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

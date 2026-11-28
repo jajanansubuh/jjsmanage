@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/api-auth";
+import { isDemoUser } from "@/lib/auth-utils";
+import { DEMO_SUPPLIERS } from "@/lib/demo-data";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { response } = await requireAdmin();
+    const { session, response } = await requireAdmin({ allowDemo: true });
     if (response) return response;
 
     const { id } = await params;
+
+    if (isDemoUser(session?.user)) {
+      const supplier = DEMO_SUPPLIERS.find((s) => s.id === id);
+      if (!supplier) return NextResponse.json({ error: "Supplier not found" }, { status: 404 });
+      return NextResponse.json(supplier);
+    }
+
     const supplier = await prisma.supplier.findUnique({
       where: { id },
     });
@@ -71,7 +80,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       await tx.consignmentReport.deleteMany({
         where: { supplierId: id },
       });
-      
+
       // Also delete any users associated with this supplier
       await tx.user.deleteMany({
         where: { supplierId: id }

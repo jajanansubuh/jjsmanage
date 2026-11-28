@@ -19,8 +19,11 @@ import { ProductTable } from "@/components/produk/ProductTable";
 
 // Server actions
 import { syncProductsFromReportsAction } from "@/lib/actions/products";
+import { useSession } from "@/components/providers/session-provider";
 
 export default function ProductsPage() {
+  const { user } = useSession();
+  const isDemo = Boolean(user?.isDemo);
   const [searchTerm, setSearchTerm] = useState("");
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [searchScope, setSearchScope] = useState<"all" | "name" | "supplier">("all");
@@ -35,8 +38,9 @@ export default function ProductsPage() {
   const [sortConfig, setSortConfig] = useState<{ key: keyof AggregatedProduct; direction: "asc" | "desc" } | null>({ key: "totalJual", direction: "desc" });
   const [isExporting, setIsExporting] = useState(false);
 
-  // Auto-sync products from reports on page load
+  // Auto-sync products from reports on page load (skip in demo mode)
   useEffect(() => {
+    if (isDemo) return;
     const syncOnLoad = async () => {
       try {
         await syncProductsFromReportsAction();
@@ -45,7 +49,7 @@ export default function ProductsPage() {
       }
     };
     syncOnLoad();
-  }, []);
+  }, [isDemo]);
 
   // Jika user memilih "Semua Produk (Tanpa Tanggal)", kita kirim dateRange undefined ke API
   const queryDateRange = isAllSelected ? undefined : dateRange;
@@ -160,7 +164,7 @@ export default function ProductsPage() {
         <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center">
           <AlertCircle className="w-8 h-8 text-red-500" />
         </div>
-        <h3 className="text-xl font-bold text-white">Oops! Terjadi Kesalahan</h3>
+        <h3 className="text-xl font-bold text-foreground">Oops! Terjadi Kesalahan</h3>
         <p className="text-slate-400 max-w-md">{error}</p>
         <Button onClick={() => window.location.reload()} className="mt-4 bg-blue-600 hover:bg-blue-700 rounded-xl">
           Coba Lagi
@@ -194,7 +198,7 @@ export default function ProductsPage() {
         products={filteredProducts}
         sortConfig={sortConfig}
         onSort={handleSort}
-        isAdmin={role?.toUpperCase() === "ADMIN"}
+        isAdmin={role?.toUpperCase() === "ADMIN" && !isDemo}
         suppliers={suppliers}
         onSuccess={refresh}
       />

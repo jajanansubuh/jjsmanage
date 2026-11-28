@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getSession } from "@/lib/auth-utils";
+import { getSession, isDemoUser } from "@/lib/auth-utils";
+import { getDemoDeductionsSummaryResponse } from "@/lib/demo-data";
 
 export async function GET(req: Request) {
   try {
@@ -10,6 +11,18 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const startDateParam = searchParams.get("startDate");
     const endDateParam = searchParams.get("endDate");
+    const querySupplierId = searchParams.get("supplierId");
+
+    if (isDemoUser(session?.user)) {
+      return NextResponse.json(
+        getDemoDeductionsSummaryResponse({
+          isSupplier: userRole === "SUPPLIER",
+          querySupplierId,
+          startDateParam,
+          endDateParam,
+        })
+      );
+    }
 
     let dateFilter: any = undefined;
     if (startDateParam && endDateParam) {
@@ -23,7 +36,6 @@ export async function GET(req: Request) {
       };
     }
 
-    const querySupplierId = searchParams.get("supplierId");
     const targetSupplierId = userRole === "SUPPLIER" ? session?.user?.supplierId : querySupplierId;
 
     if (targetSupplierId) {

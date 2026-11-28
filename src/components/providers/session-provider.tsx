@@ -7,6 +7,8 @@ export interface SessionUser {
   username: string;
   name: string | null;
   role: string;
+  actualRole?: string;
+  isDemo?: boolean;
   supplierId: string | null;
   permissions?: string[];
 }

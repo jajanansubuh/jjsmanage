@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jjs-manage-cache-v2';
+const CACHE_NAME = 'jjs-manage-cache-v10';
 const ASSETS_TO_CACHE = [
   '/login',
   '/icon-192.png',
@@ -11,6 +11,10 @@ const ASSETS_TO_CACHE = [
   '/favicon.ico',
   '/favicon-32x32.png',
   '/favicon-16x16.png',
+  '/sounds/notification.wav',
+  '/sounds/cuan.wav',
+  '/sounds/chime.wav',
+  '/sounds/bell.wav',
 ];
 
 // Install Event - Pre-cache critical assets
@@ -115,3 +119,74 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+// ==========================================
+// Web Push Notifications Handlers
+// ==========================================
+self.addEventListener('push', (event) => {
+  let data = {};
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (e) {
+      data = { title: 'JJS Manage', body: event.data.text() };
+    }
+  }
+
+  const title = data.title || 'JJS Manage';
+  const soundFile = data.sound || '/sounds/notification.wav';
+  const options = {
+    body: data.body || 'Pemberitahuan baru dari JJS Manage',
+    icon: data.icon || '/icon-192x192.png',
+    badge: data.badge || '/favicon-32x32.png',
+    tag: data.tag || ('jjs-manage-' + Date.now()),
+    renotify: true,
+    data: {
+      url: data.url || '/',
+      sound: soundFile,
+      timestamp: Date.now(),
+    },
+    vibrate: [300, 100, 300, 100, 300],
+    sound: soundFile,
+    silent: false,
+  };
+
+  // Broadcast to open client windows so they can also play audio immediately
+  if (self.clients) {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        client.postMessage({
+          type: 'PLAY_NOTIFICATION_SOUND',
+          sound: soundFile,
+          title: title,
+          body: data.body,
+        });
+      }
+    }).catch(() => {});
+  }
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  const targetPath = event.notification.data?.url || '/';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          if ('navigate' in client && targetPath) {
+            client.navigate(targetPath);
+          }
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetPath);
+      }
+    })
+  );
+});
+

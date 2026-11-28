@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     "127.0.0.1",
     "192.168.100.11:3000",
     "192.168.100.11",
+    "jjsmanage.toserbaselamat.id",
+    "*.toserbaselamat.id",
     "plated-carded-crisply.ngrok-free.dev",
     "*.ngrok-free.dev"
   ],

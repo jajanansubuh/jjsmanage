@@ -27,7 +27,7 @@ export default function MaintenancePage() {
         const data = await res.json();
         setInfo(data);
         setServerTime(new Date());
-        
+
         // If maintenance is turned off, redirect to home page
         if (data && !data.enabled) {
           router.push("/");
@@ -119,7 +119,7 @@ export default function MaintenancePage() {
     <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 font-sans text-zinc-100">
       {/* Background patterns */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(16,185,129,0.08),rgba(255,255,255,0))]" />
-      
+
       <div className="relative z-10 w-full max-w-md">
         <div className="flex flex-col items-center text-center">
           {/* Logo Area */}
@@ -143,7 +143,7 @@ export default function MaintenancePage() {
             <h1 className="mb-3 text-2xl font-bold tracking-tight text-white">
               System Under Maintenance
             </h1>
-            
+
             <p className="mb-6 text-sm text-zinc-400 leading-relaxed">
               {info?.message || "Kami sedang melakukan peningkatan sistem untuk pengalaman yang lebih baik."}
             </p>
@@ -180,7 +180,7 @@ export default function MaintenancePage() {
                 <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
                 Check Status Now
               </button>
-              
+
               <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
@@ -193,7 +193,7 @@ export default function MaintenancePage() {
 
           {/* Footer Info */}
           <p className="mt-8 text-xs text-zinc-600">
-            JJS Manage v2.9.0 &copy; {new Date().getFullYear()} Sukabumi
+            JJS Manage v3.0.1.0 &copy; {new Date().getFullYear()} Sukabumi
           </p>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { requireNonDemoAction } from "@/lib/api-auth";
 
 const normalizeProductName = (val: string | null | undefined) =>
   String(val || "")
@@ -16,6 +17,11 @@ export async function mergeProductsAction(data: {
   toSupplierId: string;
 }) {
   try {
+    const auth = await requireNonDemoAction();
+    if (auth.error) {
+      return { success: false, error: auth.error };
+    }
+
     const { nameToMerge, fromSupplierId, toSupplierId } = data;
 
     if (!nameToMerge || !fromSupplierId || !toSupplierId) {
@@ -170,6 +176,11 @@ export async function mergeProductsAction(data: {
 
 export async function syncProductsFromReportsAction() {
   try {
+    const auth = await requireNonDemoAction();
+    if (auth.error) {
+      return { success: false, error: auth.error };
+    }
+
     const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/products/sync-from-reports`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -72,8 +72,9 @@
   --spacing-16: 64px;
 }
 
-:root {
-  /* Dark mode is primary, so we put the dark colors in root. */
+:root,
+.dark {
+  /* Dark mode is primary / default */
   --background: #121212;
   --foreground: #FFFFFF;
   --card: #181818;
@@ -81,9 +82,9 @@
   --popover: #181818;
   --popover-foreground: #FFFFFF;
   
-  --primary: #1DB954;
+  --primary: #10B981;
   --primary-foreground: #FFFFFF;
-  --primary-hover: #1ED760;
+  --primary-hover: #059669;
   
   --secondary: #181818;
   --secondary-foreground: #A7A7A7;
@@ -95,6 +96,7 @@
   --accent-foreground: #FFFFFF;
   
   --destructive: #E22134;
+  --destructive-foreground: #FFFFFF;
   
   --success: #1DB954;
   --warning: #F59B23;
@@ -102,11 +104,335 @@
   
   --border: #282828;
   --input: #282828;
-  --ring: #1DB954;
+  --ring: #10B981;
 }
 
-.dark {
-  /* No overrides needed since dark mode is the primary theme */
+html:not(.dark),
+.light {
+  /* Clean, crisp & modern light mode */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  
+  --primary: #059669;
+  --primary-foreground: #ffffff;
+  --primary-hover: #047857;
+  
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #059669;
+}
+
+/* ========================================================
+   LIGHT MODE: Hapus shadow berlebih & optimalkan tampilan
+   ======================================================== */
+html:not(.dark) .shadow-2xl,
+html:not(.dark) .shadow-xl,
+html:not(.dark) .shadow-lg,
+html:not(.dark) .shadow-md,
+html:not(.dark) [class*="shadow-black"],
+html:not(.dark) [class*="shadow-emerald-"],
+html:not(.dark) [class*="shadow-blue-"],
+html:not(.dark) [class*="shadow-indigo-"],
+html:not(.dark) [class*="shadow-purple-"],
+html:not(.dark) [class*="shadow-rose-"],
+html:not(.dark) [class*="shadow-teal-"],
+html:not(.dark) [class*="shadow-amber-"],
+.light .shadow-2xl,
+.light .shadow-xl,
+.light .shadow-lg,
+.light .shadow-md,
+.light [class*="shadow-black"],
+.light [class*="shadow-emerald-"],
+.light [class*="shadow-blue-"],
+.light [class*="shadow-indigo-"],
+.light [class*="shadow-purple-"],
+.light [class*="shadow-rose-"],
+.light [class*="shadow-teal-"],
+.light [class*="shadow-amber-"] {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Subtle clean hover shadows in light mode */
+html:not(.dark) [class*="hover:shadow-"]:hover,
+.light [class*="hover:shadow-"]:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Card, container, and table shadows in light mode */
+html:not(.dark) [data-slot="card"],
+html:not(.dark) [data-slot="table-container"],
+.light [data-slot="card"],
+.light [data-slot="table-container"] {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Dialog & Dropdown shadows in light mode - soft, clean, no dark halos */
+html:not(.dark) [data-slot="dialog-content"],
+html:not(.dark) [data-slot="popover-content"],
+html:not(.dark) [data-slot="dropdown-menu-content"],
+.light [data-slot="dialog-content"],
+.light [data-slot="popover-content"],
+.light [data-slot="dropdown-menu-content"] {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Remove harsh dark text drop-shadows in light mode */
+html:not(.dark) [class*="drop-shadow-"],
+.light [class*="drop-shadow-"] {
+  filter: none !important;
+}
+
+/* Light mode contextual adaptations for existing dark-styled elements */
+html:not(.dark) h1.text-white,
+html:not(.dark) h2.text-white,
+html:not(.dark) h3.text-white,
+html:not(.dark) h4.text-white,
+html:not(.dark) h5.text-white,
+html:not(.dark) h6.text-white,
+html:not(.dark) [data-slot="card-title"].text-white,
+html:not(.dark) [data-slot="dialog-title"].text-white,
+.light h1.text-white,
+.light h2.text-white,
+.light h3.text-white,
+.light h4.text-white,
+.light h5.text-white,
+.light h6.text-white,
+.light [data-slot="card-title"].text-white,
+.light [data-slot="dialog-title"].text-white {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: var(--foreground) !important;
+}
+
+/* Card & container styling in light mode */
+html:not(.dark) [data-slot="card"].bg-zinc-950,
+html:not(.dark) [data-slot="card"].bg-zinc-900,
+html:not(.dark) [data-slot="card"].bg-card\/40,
+html:not(.dark) [data-slot="dialog-content"].bg-zinc-950,
+html:not(.dark) [data-slot="dialog-content"].bg-zinc-900,
+html:not(.dark) [data-slot="dialog-content"].bg-\[\#0d1017\],
+html:not(.dark) .bg-zinc-950\/80,
+html:not(.dark) .bg-zinc-950,
+html:not(.dark) .bg-zinc-900,
+html:not(.dark) .bg-slate-950\/40,
+html:not(.dark) .bg-slate-950\/50,
+html:not(.dark) .bg-slate-900\/40,
+html:not(.dark) .bg-slate-900\/50,
+.light [data-slot="card"].bg-zinc-950,
+.light [data-slot="card"].bg-zinc-900,
+.light [data-slot="card"].bg-card\/40,
+.light [data-slot="dialog-content"].bg-zinc-950,
+.light [data-slot="dialog-content"].bg-zinc-900,
+.light [data-slot="dialog-content"].bg-\[\#0d1017\],
+.light .bg-zinc-950\/80,
+.light .bg-zinc-950,
+.light .bg-zinc-900,
+.light .bg-slate-950\/40,
+.light .bg-slate-950\/50,
+.light .bg-slate-900\/40,
+.light .bg-slate-900\/50 {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html:not(.dark) .bg-zinc-950\/80 .text-white,
+html:not(.dark) .bg-zinc-950 .text-white,
+html:not(.dark) .bg-zinc-900 .text-white,
+html:not(.dark) .bg-slate-950\/40 .text-white,
+html:not(.dark) .bg-slate-950\/50 .text-white,
+.light .bg-zinc-950\/80 .text-white,
+.light .bg-zinc-950 .text-white,
+.light .bg-zinc-900 .text-white,
+.light .bg-slate-950\/40 .text-white,
+.light .bg-slate-950\/50 .text-white {
+  color: var(--foreground) !important;
+}
+
+html:not(.dark) [data-slot="card-header"].bg-zinc-900\/50,
+html:not(.dark) [data-slot="card-header"].bg-white\/2,
+.light [data-slot="card-header"].bg-zinc-900\/50,
+.light [data-slot="card-header"].bg-white\/2 {
+  background-color: var(--muted) !important;
+  border-color: var(--border) !important;
+}
+
+html:not(.dark) [data-slot="dialog-content"] {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+/* Light mode table headers and text contrast */
+html:not(.dark) [data-slot="table-header"],
+html:not(.dark) table thead,
+html:not(.dark) thead.bg-zinc-900\/80,
+html:not(.dark) thead.bg-zinc-900\/90,
+.light [data-slot="table-header"],
+.light table thead,
+.light thead.bg-zinc-900\/80,
+.light thead.bg-zinc-900\/90 {
+  background-color: var(--muted) !important;
+  border-color: var(--border) !important;
+}
+
+html:not(.dark) table thead th,
+html:not(.dark) [data-slot="table-header"] th,
+.light table thead th,
+.light [data-slot="table-header"] th {
+  color: #475569 !important;
+  font-weight: 800;
+}
+
+/* Table cells text readability in light mode */
+html:not(.dark) td,
+html:not(.dark) [data-slot="table-cell"],
+.light td,
+.light [data-slot="table-cell"] {
+  color: #0f172a;
+}
+
+html:not(.dark) td.text-white,
+html:not(.dark) td .text-white,
+html:not(.dark) th.text-white,
+html:not(.dark) th .text-white,
+html:not(.dark) [data-slot="table-cell"].text-white,
+html:not(.dark) [data-slot="table-cell"] .text-white,
+html:not(.dark) td.text-slate-100,
+html:not(.dark) td .text-slate-100,
+html:not(.dark) td.text-slate-200,
+html:not(.dark) td .text-slate-200,
+html:not(.dark) td.text-slate-300,
+html:not(.dark) td .text-slate-300,
+html:not(.dark) [data-slot="table-cell"].text-slate-100,
+html:not(.dark) [data-slot="table-cell"] .text-slate-100,
+html:not(.dark) [data-slot="table-cell"].text-slate-200,
+html:not(.dark) [data-slot="table-cell"] .text-slate-200,
+html:not(.dark) [data-slot="table-cell"].text-slate-300,
+html:not(.dark) [data-slot="table-cell"] .text-slate-300,
+.light td.text-white,
+.light td .text-white,
+.light th.text-white,
+.light th .text-white,
+.light [data-slot="table-cell"].text-white,
+.light [data-slot="table-cell"] .text-white,
+.light td.text-slate-100,
+.light td .text-slate-100,
+.light td.text-slate-200,
+.light td .text-slate-200,
+.light td.text-slate-300,
+.light td .text-slate-300,
+.light [data-slot="table-cell"].text-slate-100,
+.light [data-slot="table-cell"] .text-slate-100,
+.light [data-slot="table-cell"].text-slate-200,
+.light [data-slot="table-cell"] .text-slate-200,
+.light [data-slot="table-cell"].text-slate-300,
+.light [data-slot="table-cell"] .text-slate-300 {
+  color: #0f172a !important;
+}
+
+html:not(.dark) td.text-slate-400,
+html:not(.dark) td .text-slate-400,
+html:not(.dark) td.text-slate-500,
+html:not(.dark) td .text-slate-500,
+.light td.text-slate-400,
+.light td .text-slate-400,
+.light td.text-slate-500,
+.light td .text-slate-500 {
+  color: #475569 !important;
+}
+
+html:not(.dark) table tbody tr:hover,
+.light table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+html:not(.dark) .border-white\/5,
+html:not(.dark) .border-white\/10,
+html:not(.dark) .border-white\/20,
+html:not(.dark) .border-zinc-800,
+html:not(.dark) .border-zinc-800\/80,
+html:not(.dark) .border-zinc-800\/60,
+.light .border-white\/5,
+.light .border-white\/10,
+.light .border-white\/20,
+.light .border-zinc-800,
+.light .border-zinc-800\/80,
+.light .border-zinc-800\/60 {
+  border-color: var(--border) !important;
+}
+
+/* Light mode input fields & comboboxes */
+html:not(.dark) input,
+html:not(.dark) textarea,
+html:not(.dark) [role="combobox"],
+.light input,
+.light textarea,
+.light [role="combobox"] {
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder,
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Browser autofill styling (Chrome / Edge / Safari) */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover, 
+.dark input:-webkit-autofill:focus, 
+.dark input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #181818 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+html:not(.dark) input:-webkit-autofill,
+html:not(.dark) input:-webkit-autofill:hover, 
+html:not(.dark) input:-webkit-autofill:focus, 
+html:not(.dark) input:-webkit-autofill:active,
+.light input:-webkit-autofill,
+.light input:-webkit-autofill:hover, 
+.light input:-webkit-autofill:focus, 
+.light input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Popovers & Dropdowns in light mode */
+html:not(.dark) [data-slot="popover-content"],
+html:not(.dark) [data-slot="dropdown-menu-content"],
+.light [data-slot="popover-content"],
+.light [data-slot="dropdown-menu-content"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
 }
 
 /* Fallback for webkit backdrop blur in older WebViews & Chromium */

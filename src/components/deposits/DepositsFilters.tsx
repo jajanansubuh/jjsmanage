@@ -59,7 +59,7 @@ export function DepositsFilters({
             <div className="flex flex-col flex-1">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-0.5">Metode</span>
               <Select value={bankFilter} onValueChange={(val) => val && setBankFilter(val)}>
-                <SelectTrigger className="h-auto p-0 bg-transparent border-none text-sm font-bold text-white focus:ring-0 w-full hover:bg-transparent data-placeholder:text-slate-500">
+                <SelectTrigger className="h-auto p-0 bg-transparent border-none text-sm font-bold text-foreground focus:ring-0 w-full hover:bg-transparent data-placeholder:text-muted-foreground">
                   <SelectValue placeholder="Pilih Filter" />
                 </SelectTrigger>
                 <SelectContent side="bottom" sideOffset={8} align="start" alignItemWithTrigger={false} className="bg-popover border-border text-foreground rounded-lg p-1.5 shadow-md z-100 min-w-[200px]">

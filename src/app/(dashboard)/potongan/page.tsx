@@ -449,14 +449,14 @@ export default function PotonganSummaryPage() {
   }
 
   return (
-    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-7xl mx-auto pb-10 px-0 md:px-4">
+    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-7xl mx-auto pb-10">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-4 md:px-0">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6">
         <div className="space-y-1">
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-foreground">
             Ringkasan Potongan
           </h2>
-          <p className="text-muted-foreground text-sm md:text-base font-medium">Akumulasi potongan (Barcode, S.Charge, Kukuluban) dari transaksi.</p>
+          <p className="text-muted-foreground text-xs sm:text-sm md:text-base font-medium">Akumulasi potongan (Barcode, S.Charge, Kukuluban) dari transaksi.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center w-full md:w-auto">
@@ -467,15 +467,15 @@ export default function PotonganSummaryPage() {
               setStartDate(start);
               setEndDate(end);
             }}
-            className="w-full sm:w-auto h-12 bg-slate-950/40"
+            className="w-full sm:w-auto h-12"
           />
 
           {role !== "SUPPLIER" && (
             <div className="relative group w-full sm:w-64">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-slate-500 group-focus-within:text-rose-400 transition-colors" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground group-focus-within:text-rose-500 transition-colors" />
               <Input
                 placeholder="Cari Mitra / Pemilik..."
-                className="pl-11 pr-4 h-12 bg-slate-950/50 border-white/5 rounded-2xl focus:ring-rose-500/20 focus:border-rose-500/50 transition-all font-medium text-white w-full"
+                className="pl-11 pr-4 h-12 bg-card border-border rounded-2xl focus:ring-rose-500/20 focus:border-rose-500/50 transition-all font-medium text-foreground w-full"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -485,16 +485,16 @@ export default function PotonganSummaryPage() {
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <Button
               onClick={handlePrint}
-              className="h-12 bg-white/5 hover:bg-white/10 text-white font-bold border border-white/10 rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none"
+              className="h-12 bg-card hover:bg-muted text-foreground font-bold border border-border rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none shadow-sm cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-rose-400" /> Cetak
+              <Printer className="w-4 h-4 text-rose-500 dark:text-rose-400" /> Cetak
             </Button>
 
             <Button
               onClick={handleExport}
-              className="h-12 bg-white/5 hover:bg-white/10 text-white font-bold border border-white/10 rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none"
+              className="h-12 bg-card hover:bg-muted text-foreground font-bold border border-border rounded-2xl px-4 flex items-center justify-center gap-2 transition-all active:scale-95 flex-1 sm:flex-none shadow-sm cursor-pointer"
             >
-              <Download className="w-4 h-4 text-blue-400" /> Export
+              <Download className="w-4 h-4 text-blue-500 dark:text-blue-400" /> Export
             </Button>
           </div>
         </div>
@@ -504,16 +504,16 @@ export default function PotonganSummaryPage() {
         supplierData ? (
           <div className="grid grid-cols-1 gap-6 md:gap-8">
             {/* Summary Card */}
-            <Card className="overflow-hidden relative group shadow-lg mx-4 md:mx-0">
+            <Card className="overflow-hidden relative group shadow-lg">
               <div className="absolute top-0 right-0 p-6 md:p-8 opacity-10 group-hover:scale-110 transition-transform duration-500">
                 <Scissors size={140} className="text-white md:hidden" />
                 <Scissors size={180} className="text-white hidden md:block" />
               </div>
-              <CardContent className="p-6 md:p-10 relative z-10">
+              <CardContent className="p-5 sm:p-8 md:p-10 relative z-10">
                 <div className="flex flex-col gap-2 text-center md:text-left">
                   <span className="text-muted-foreground font-black uppercase tracking-[0.2em] text-[10px] md:text-xs">Jumlah Total Yang Dipotong</span>
                   <div className="flex flex-col md:flex-row md:items-baseline gap-3">
-                    <span className="text-4xl md:text-6xl font-black text-primary tracking-tighter">
+                    <span className="text-3xl sm:text-5xl md:text-6xl font-black text-primary tracking-tight break-words">
                       {new Intl.NumberFormat("id-ID", {
                         style: "currency",
                         currency: "IDR",
@@ -522,22 +522,22 @@ export default function PotonganSummaryPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 mt-6">
-                    <div className="bg-muted/50 rounded-xl p-4 border border-border">
-                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">Barcode</p>
-                      <p className="text-lg font-bold text-foreground">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 mt-4 sm:mt-6">
+                    <div className="bg-muted/50 rounded-2xl p-3 sm:p-4 border border-border flex sm:flex-col justify-between sm:justify-start items-center sm:items-start">
+                      <p className="text-[10px] sm:text-xs font-black uppercase text-muted-foreground tracking-wider mb-0 sm:mb-1">Barcode</p>
+                      <p className="text-sm sm:text-lg font-bold text-foreground">
                         {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(supplierData.totalBarcode)}
                       </p>
                     </div>
-                    <div className="bg-muted/50 rounded-xl p-4 border border-border">
-                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">S.Charge</p>
-                      <p className="text-lg font-bold text-foreground">
+                    <div className="bg-muted/50 rounded-2xl p-3 sm:p-4 border border-border flex sm:flex-col justify-between sm:justify-start items-center sm:items-start">
+                      <p className="text-[10px] sm:text-xs font-black uppercase text-muted-foreground tracking-wider mb-0 sm:mb-1">S.Charge</p>
+                      <p className="text-sm sm:text-lg font-bold text-foreground">
                         {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(supplierData.totalServiceCharge)}
                       </p>
                     </div>
-                    <div className="bg-muted/50 rounded-xl p-4 border border-border">
-                      <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">Kukuluban</p>
-                      <p className="text-lg font-bold text-foreground">
+                    <div className="bg-muted/50 rounded-2xl p-3 sm:p-4 border border-border flex sm:flex-col justify-between sm:justify-start items-center sm:items-start">
+                      <p className="text-[10px] sm:text-xs font-black uppercase text-muted-foreground tracking-wider mb-0 sm:mb-1">Kukuluban</p>
+                      <p className="text-sm sm:text-lg font-bold text-foreground">
                         {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(supplierData.totalKukuluban)}
                       </p>
                     </div>
@@ -547,7 +547,7 @@ export default function PotonganSummaryPage() {
             </Card>
 
             {/* History Mobile View */}
-            <div className="md:hidden space-y-4 px-4">
+            <div className="md:hidden space-y-4">
               <div className="flex items-center gap-3 mb-2">
                 <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
                   <History className="w-5 h-5 text-rose-400" />
@@ -761,81 +761,81 @@ export default function PotonganSummaryPage() {
         <div className="px-4 md:px-0 space-y-6">
           {/* Summary Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-zinc-950/80 border border-white/10 rounded-2xl p-5 shadow-md flex items-center justify-between">
+            <div className="bg-card dark:bg-zinc-950/80 border border-border dark:border-white/10 rounded-2xl p-5 shadow-sm flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total Potongan</span>
-                <span className="text-xl md:text-2xl font-extrabold text-white tracking-tight tabular-nums block mt-1.5">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Total Potongan</span>
+                <span className="text-xl md:text-2xl font-extrabold text-foreground tracking-tight tabular-nums block mt-1.5">
                   {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(adminTotals.totalDeduction)}
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium block mt-1">{adminTotals.supplierCount} Supplier</span>
+                <span className="text-[11px] text-muted-foreground font-medium block mt-1">{adminTotals.supplierCount} Supplier</span>
               </div>
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 shrink-0">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 dark:text-rose-400 shrink-0">
                 <Scissors className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="bg-zinc-950/80 border border-white/10 rounded-2xl p-5 shadow-md flex items-center justify-between">
+            <div className="bg-card dark:bg-zinc-950/80 border border-border dark:border-white/10 rounded-2xl p-5 shadow-sm flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total Barcode</span>
-                <span className="text-xl md:text-2xl font-extrabold text-rose-300 tracking-tight tabular-nums block mt-1.5">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Total Barcode</span>
+                <span className="text-xl md:text-2xl font-extrabold text-rose-600 dark:text-rose-300 tracking-tight tabular-nums block mt-1.5">
                   {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(adminTotals.totalBarcode)}
                 </span>
               </div>
             </div>
 
-            <div className="bg-zinc-950/80 border border-white/10 rounded-2xl p-5 shadow-md flex items-center justify-between">
+            <div className="bg-card dark:bg-zinc-950/80 border border-border dark:border-white/10 rounded-2xl p-5 shadow-sm flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total S.Charge</span>
-                <span className="text-xl md:text-2xl font-extrabold text-amber-300 tracking-tight tabular-nums block mt-1.5">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Total S.Charge</span>
+                <span className="text-xl md:text-2xl font-extrabold text-amber-600 dark:text-amber-300 tracking-tight tabular-nums block mt-1.5">
                   {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(adminTotals.totalServiceCharge)}
                 </span>
               </div>
             </div>
 
-            <div className="bg-zinc-950/80 border border-white/10 rounded-2xl p-5 shadow-md flex items-center justify-between">
+            <div className="bg-card dark:bg-zinc-950/80 border border-border dark:border-white/10 rounded-2xl p-5 shadow-sm flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total Kukuluban</span>
-                <span className="text-xl md:text-2xl font-extrabold text-purple-300 tracking-tight tabular-nums block mt-1.5">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">Total Kukuluban</span>
+                <span className="text-xl md:text-2xl font-extrabold text-purple-600 dark:text-purple-300 tracking-tight tabular-nums block mt-1.5">
                   {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(adminTotals.totalKukuluban)}
                 </span>
               </div>
             </div>
           </div>
 
-          <Card className="border-white/10 bg-zinc-950 rounded-2xl overflow-hidden shadow-sm">
+          <Card className="border-border dark:border-white/10 bg-card dark:bg-zinc-950 rounded-2xl overflow-hidden shadow-sm">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-zinc-900/90 border-b border-white/10">
-                    <TableRow className="border-white/10 hover:bg-transparent">
+                  <TableHeader className="bg-muted/80 dark:bg-zinc-900/90 border-b border-border dark:border-white/10">
+                    <TableRow className="border-border hover:bg-transparent">
                       <TableHead className="py-4 px-6 cursor-pointer group" onClick={() => handleSort("name")}>
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Nama Mitra <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-rose-400 transition-colors" />
+                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Nama Mitra <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-rose-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 cursor-pointer group" onClick={() => handleSort("ownerName")}>
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Pemilik <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-rose-400 transition-colors" />
+                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Pemilik <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-rose-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 text-right cursor-pointer group" onClick={() => handleSort("totalBarcode")}>
-                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Barcode <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-rose-400 transition-colors" />
+                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Barcode <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-rose-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 text-right cursor-pointer group" onClick={() => handleSort("totalServiceCharge")}>
-                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          S.Charge <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-rose-400 transition-colors" />
+                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          S.Charge <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-rose-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 text-right cursor-pointer group" onClick={() => handleSort("totalKukuluban")}>
-                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Kukuluban <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-rose-400 transition-colors" />
+                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Kukuluban <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-rose-500 transition-colors" />
                         </div>
                       </TableHead>
                       <TableHead className="py-4 px-6 text-right cursor-pointer group" onClick={() => handleSort("totalDeduction")}>
-                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-slate-400 group-hover:text-white transition-colors">
-                          Total Potongan <ArrowUpDown className="w-3 h-3 text-slate-500 group-hover:text-rose-400 transition-colors" />
+                        <div className="flex items-center justify-end gap-2 font-bold text-xs uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+                          Total Potongan <ArrowUpDown className="w-3 h-3 text-muted-foreground group-hover:text-rose-500 transition-colors" />
                         </div>
                       </TableHead>
                     </TableRow>
@@ -843,7 +843,7 @@ export default function PotonganSummaryPage() {
                   <TableBody>
                     {paginatedAdminData.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center py-24 text-slate-500 font-medium italic">
+                        <TableCell colSpan={6} className="text-center py-24 text-muted-foreground font-medium italic">
                           Tidak ada data potongan mitra.
                         </TableCell>
                       </TableRow>
@@ -851,22 +851,22 @@ export default function PotonganSummaryPage() {
                       paginatedAdminData.map((item) => (
                         <TableRow
                           key={item.id}
-                          className="border-b border-white/5 hover:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
+                          className="border-b border-border hover:bg-muted/50 transition-colors duration-150 cursor-pointer"
                           onClick={() => handleOpenSupplierHistory(item)}
                         >
-                          <TableCell className="py-4 px-6 font-bold text-white text-sm uppercase">
+                          <TableCell className="py-4 px-6 font-bold text-foreground text-sm uppercase">
                             {item.name}
                           </TableCell>
-                          <TableCell className="py-4 font-medium text-slate-300 text-sm">
+                          <TableCell className="py-4 font-medium text-slate-700 dark:text-slate-300 text-sm">
                             {item.ownerName}
                           </TableCell>
-                          <TableCell className="py-4 text-right font-medium text-slate-300 text-sm tabular-nums">
+                          <TableCell className="py-4 text-right font-medium text-slate-700 dark:text-slate-300 text-sm tabular-nums">
                             {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(item.totalBarcode)}
                           </TableCell>
-                          <TableCell className="py-4 text-right font-medium text-slate-300 text-sm tabular-nums">
+                          <TableCell className="py-4 text-right font-medium text-slate-700 dark:text-slate-300 text-sm tabular-nums">
                             {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(item.totalServiceCharge)}
                           </TableCell>
-                          <TableCell className="py-4 text-right font-medium text-slate-300 text-sm tabular-nums">
+                          <TableCell className="py-4 text-right font-medium text-slate-700 dark:text-slate-300 text-sm tabular-nums">
                             {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(item.totalKukuluban)}
                           </TableCell>
                           <TableCell className="py-4 px-6 text-right font-black text-rose-400 text-base tabular-nums">

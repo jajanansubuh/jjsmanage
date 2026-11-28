@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin } from "@/lib/api-auth";
 
 export const dynamic = "force-dynamic";
 
 // GET: Preview what would be recovered (dry run)
 export async function GET(req: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-    if (!session || session.user.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
@@ -101,11 +99,8 @@ export async function GET(req: Request) {
 // POST: Actually perform the recovery
 export async function POST(req: Request) {
   try {
-    const { getSession } = await import("@/lib/auth-utils");
-    const session = await getSession();
-    if (!session || session.user.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { response } = await requireAdmin();
+    if (response) return response;
 
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);

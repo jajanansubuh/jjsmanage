@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { format, subDays, startOfWeek, subWeeks, startOfYear, differenceInDays } from "date-fns";
 import { id } from "date-fns/locale";
+import { isDemoUser } from "@/lib/auth-utils";
+import { getDemoStatsResponse } from "@/lib/demo-data";
 
 export async function GET(request: Request) {
   try {
@@ -15,6 +17,18 @@ export async function GET(request: Request) {
     const session = await getSession();
     const isSupplier = session?.user?.role === "SUPPLIER";
     const supplierId = session?.user?.supplierId;
+
+    if (isDemoUser(session?.user)) {
+      return NextResponse.json(
+        getDemoStatsResponse({
+          isSupplier,
+          period,
+          startParam,
+          endParam,
+          role: session?.user?.role,
+        })
+      );
+    }
 
     let referenceDate = new Date();
     const latestReport = await prisma.consignmentReport.findFirst({

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth-utils";
+import { getSession, isDemoUser } from "@/lib/auth-utils";
 
 export async function GET() {
   try {
@@ -11,6 +11,8 @@ export async function GET() {
       username: session.user.username,
       name: session.user.name,
       role: session.user.role,
+      actualRole: session.user.actualRole || session.user.role,
+      isDemo: isDemoUser(session.user),
       supplierId: session.user.supplierId,
     });
   } catch {

@@ -1,6 +1,6 @@
-# Catatan Rilis JjsManage v2.9.0 🚀
+# Catatan Rilis JjsManage v3.0.1.0 🚀
 
-Dokumen ini merangkum seluruh pembaruan, peningkatan, dan perbaikan bug yang diimplementasikan pada versi **v2.9.0** (pembaruan dari versi v2.1.0). Pembaruan ini berfokus pada **sistem pencetakan label**, **integrasi PWA secara penuh**, **optimasi performa database**, serta **pemolesan UI/UX mobile-first**.
+Dokumen ini merangkum seluruh pembaruan, peningkatan, dan perbaikan bug yang diimplementasikan pada versi **v3.0.1.0** (pembaruan dari versi v2.1.0). Pembaruan ini berfokus pada **sistem pencetakan label**, **integrasi PWA secara penuh**, **optimasi performa database**, serta **pemolesan UI/UX mobile-first**.
 
 ---
 
@@ -24,7 +24,7 @@ Optimasi aplikasi agar dapat diinstal dengan lancar di perangkat mobile (Android
 ### 3. Pemolesan UI & Navigasi Mobile-First
 *   **Responsive Mobile Bottom Navigation**: Navigasi bawah lengket (sticky bottom nav) khusus tampilan ponsel untuk memudahkan pengoperasian satu tangan.
 *   **Desain Login Baru**: Halaman masuk yang dirombak dengan kartu visual semi-transparan (glassmorphism), tipografi modern, serta ilustrasi hero baru (`login_hero.png`).
-*   **Sidebar Footer v2.9.0**: Desain footer profil yang lebih minimalis di sidebar gelap, mencantumkan teks versi `JjsManage v2.9.0`, serta menambahkan tautan aktif ke situs portofolio pembuat (`ndhvbase`).
+*   **Sidebar Footer v3.0.1.0**: Desain footer profil yang lebih minimalis di sidebar gelap, mencantumkan teks versi `JjsManage v3.0.1.0`, serta menambahkan tautan aktif ke situs portofolio pembuat (`ndhvbase`).
 *   **Transisi Modal Dialog**: Mengubah accordion collapsibles yang kurang responsif pada halaman Riwayat menjadi dialog modal interaktif (`payout-history-modal.tsx`), memberikan kesan aplikasi yang lebih premium.
 
 ### 4. Performa & Optimasi Database
@@ -46,7 +46,7 @@ Berikut adalah daftar komponen dan file penting yang ditambahkan atau dimodifika
 
 ### 🟡 File yang Dimodifikasi
 *   `prisma/schema.prisma` — Penambahan model `LabelPrintHistory` dan relasi ke `Supplier`.
-*   `src/components/sidebar.tsx` — Update footer, link `ndhvbase`, dan versi `v2.9.0`.
+*   `src/components/sidebar.tsx` — Update footer, link `ndhvbase`, dan versi `v3.0.1.0`.
 *   `src/app/login/page.tsx` — Peningkatan desain halaman login.
 *   `src/app/layout.tsx` & `src/app/manifest.ts` — Konfigurasi PWA dan pemuatan service worker.
 *   `src/components/payout-history-modal.tsx` — Modal baru pengganti accordion di riwayat transaksi.

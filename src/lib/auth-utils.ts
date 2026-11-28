@@ -30,6 +30,31 @@ export async function decrypt(input: string): Promise<any> {
   return payload;
 }
 
+export const DEMO_READ_ONLY_MESSAGE =
+  "Mode Demo (Read-Only): Anda tidak dapat menambah, mengubah, atau menghapus data di JjsManage.";
+
+export interface SessionUser {
+  id: string;
+  username: string;
+  name: string | null;
+  role: string;
+  actualRole?: string;
+  isDemo?: boolean;
+  supplierId: string | null;
+  permissions?: string[];
+}
+
+export function isDemoUser(
+  user?: { isDemo?: boolean; role?: string | null; actualRole?: string | null } | null
+): boolean {
+  if (!user) return false;
+  return (
+    user.isDemo === true ||
+    user.actualRole?.toUpperCase() === "DEMOAKUN" ||
+    user.role?.toUpperCase() === "DEMOAKUN"
+  );
+}
+
 export async function login(formData: FormData) {
   // logic will be in server actions
 }

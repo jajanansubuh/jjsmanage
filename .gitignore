@@ -48,3 +48,8 @@ next-env.d.ts
 /public/workbox-*.js.map
 /public/swe-worker-*.js
 /public/swe-worker-*.js.map
+
+# Runtime server logs & active user tracking
+/server.log
+/server_error.log
+/active_users.json

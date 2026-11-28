@@ -210,10 +210,10 @@ function DashboardContent() {
 
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 relative z-10 px-4 md:px-0">
         <div className="space-y-2 pt-8 md:pt-0">
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-white leading-tight">
+          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground leading-tight">
             Ringkasan Statistik
           </h2>
-          <p className="text-slate-400 text-sm md:text-base font-medium opacity-80">Performa bisnis Anda dalam genggaman.</p>
+          <p className="text-muted-foreground text-sm md:text-base font-medium opacity-90">Performa bisnis Anda dalam genggaman.</p>
         </div>
 
         <DateRangeFilter 

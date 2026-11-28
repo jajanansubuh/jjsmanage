@@ -12,7 +12,7 @@ export function MasterTabs({ supplierContent, cashierContent, productContent }: 
   return (
     <Tabs defaultValue="suppliers" className="w-full relative z-10">
       <div className="overflow-x-auto no-scrollbar pb-1 mb-6 sm:mb-8 max-w-full">
-        <TabsList className="flex w-max p-1.5 bg-zinc-900/90 border border-white/10 rounded-2xl shadow-xl">
+        <TabsList className="flex w-max p-1.5 bg-muted/80 dark:bg-zinc-900/90 border border-border dark:border-white/10 rounded-2xl shadow-lg">
           <TabsTrigger value="suppliers" className="flex items-center px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all data-[state=active]:bg-blue-600 data-[state=active]:text-white shrink-0 cursor-pointer">
             <Database className="w-4 h-4 mr-2" /> Data Suplier
           </TabsTrigger>

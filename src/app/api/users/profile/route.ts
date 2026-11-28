@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { getSession, encrypt } from "@/lib/auth-utils";
+import { getSession, encrypt, isDemoUser } from "@/lib/auth-utils";
+import { requireAuth } from "@/lib/api-auth";
 
 interface ProfileUpdateBody {
   username?: string | null;
@@ -11,15 +12,13 @@ interface ProfileUpdateBody {
 
 export async function PUT(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { session, response } = await requireAuth();
+    if (response || !session) return response!;
 
     const body = (await req.json()) as ProfileUpdateBody;
     const { username, password } = body ?? {};
     const userId = session.user.id;
-    
+
     console.log(`[Profile Update] Attempting update for user ID: ${userId}, new username: ${username}`);
 
     if (!userId) {
@@ -35,7 +34,7 @@ export async function PUT(req: Request) {
     if (username) {
       // Check if username already exists for other users
       const existing = await prisma.user.findFirst({
-        where: { 
+        where: {
           username,
           NOT: { id: userId }
         }
@@ -95,7 +94,7 @@ export async function PUT(req: Request) {
         console.error("[Profile Update] Failed to update session cookie:", sessionErr);
       }
 
-      return NextResponse.json({ 
+      return NextResponse.json({
         message: "Profil berhasil diperbarui",
         user: {
           id: updatedUser.id,
@@ -106,15 +105,15 @@ export async function PUT(req: Request) {
     } catch (dbError: unknown) {
       console.error("[Profile Update] Database update failed:", dbError);
       const message = dbError instanceof Error ? dbError.message : String(dbError);
-      return NextResponse.json({ 
-        error: "Gagal memperbarui database", 
+      return NextResponse.json({
+        error: "Gagal memperbarui database",
         details: message
       }, { status: 500 });
     }
   } catch (error: unknown) {
     console.error("Profile Update Overall Error:", error);
     const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ 
+    return NextResponse.json({
       error: "Gagal memperbarui profil",
       details: message
     }, { status: 500 });
@@ -126,6 +125,18 @@ export async function GET() {
     const session = await getSession();
     if (!session || !session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (isDemoUser(session.user)) {
+      return NextResponse.json({
+        id: session.user.id,
+        username: session.user.username,
+        name: session.user.name,
+        role: session.user.role,
+        actualRole: "DEMOAKUN",
+        isDemo: true,
+        isCredentialsChanged: true,
+      });
     }
 
     const user = await prisma.user.findUnique({

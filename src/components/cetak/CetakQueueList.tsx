@@ -86,14 +86,14 @@ function QueueQtyInput({
 
   return (
     <div 
-      className="flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden shadow-inner w-28 h-8 animate-in fade-in duration-300"
+      className="flex items-center bg-muted/50 border border-border rounded-xl overflow-hidden shadow-xs w-28 h-8"
       onClick={(e) => e.stopPropagation()}
     >
       <button
         type="button"
         onClick={handleDecrement}
         disabled={value <= 1}
-        className="w-8 h-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 disabled:opacity-30 transition-colors cursor-pointer"
+        className="w-8 h-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 transition-colors cursor-pointer"
       >
         <Minus className="w-3 h-3" />
       </button>
@@ -105,12 +105,12 @@ function QueueQtyInput({
         onChange={handleChange}
         onBlur={handleBlur}
         onFocus={handleFocus}
-        className="w-12 h-full bg-transparent text-center font-black text-white text-xs focus:outline-none border-x border-white/5"
+        className="w-12 h-full bg-transparent text-center font-black text-foreground text-xs focus:outline-none border-x border-border"
       />
       <button
         type="button"
         onClick={handleIncrement}
-        className="w-8 h-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+        className="w-8 h-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
       >
         <Plus className="w-3 h-3" />
       </button>
@@ -137,7 +137,7 @@ export function CetakQueueList({
             <Clock className="w-6 h-6 text-purple-400" />
           </div>
           <div>
-            <h3 className="text-xl font-black text-white tracking-tight">Antrean Dari Suplier</h3>
+            <h3 className="text-xl font-black text-foreground tracking-tight">Antrean Dari Suplier</h3>
             <p className="text-slate-400 text-xs font-medium">
               {onUpdateQty ? "Kelola antrean dan ekspor ke Excel." : "Klik untuk menambahkan ke daftar cetak."}
             </p>
@@ -149,7 +149,7 @@ export function CetakQueueList({
             size="sm" 
             onClick={onRefresh} 
             disabled={isQueueLoading} 
-            className="bg-card/40 border border-white/5 hover:border-purple-500/30 text-slate-300 hover:text-white h-9 px-4 rounded-xl transition-all duration-200"
+            className="bg-card border border-border hover:border-purple-500/30 text-muted-foreground hover:text-foreground h-9 px-4 rounded-xl transition-all duration-200"
           >
             <History className={`w-4 h-4 mr-2 ${isQueueLoading ? "animate-spin text-purple-400" : ""}`} /> 
             <span>Refresh</span>
@@ -159,7 +159,7 @@ export function CetakQueueList({
               variant="outline" 
               size="sm" 
               onClick={onMarkAllDone} 
-              className="bg-card/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-400 h-9 px-4 rounded-xl transition-all duration-200"
+              className="bg-card border border-border hover:border-emerald-500/30 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 h-9 px-4 rounded-xl transition-all duration-200"
             >
               <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-500" />
               <span>Selesaikan Semua</span>
@@ -169,7 +169,7 @@ export function CetakQueueList({
             variant="outline" 
             size="sm" 
             onClick={onClear} 
-            className="bg-card/40 border border-white/5 hover:border-red-500/30 text-slate-400 hover:text-red-400 h-9 px-4 rounded-xl transition-all duration-200"
+            className="bg-card border border-border hover:border-red-500/30 text-muted-foreground hover:text-red-500 h-9 px-4 rounded-xl transition-all duration-200"
           >
             <span>Bersihkan</span>
           </Button>
@@ -178,14 +178,14 @@ export function CetakQueueList({
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {queueItems.length === 0 ? (
-          <div className="col-span-full py-12 text-center bg-card/20 rounded-2xl border border-dashed border-white/5 text-slate-500 text-sm italic">
+          <div className="col-span-full py-12 text-center bg-card/20 rounded-2xl border border-dashed border-border text-muted-foreground text-sm italic">
             Antrean kosong
           </div>
         ) : (
           queueItems.map((item) => (
             <Card 
               key={item.id} 
-              className={`bg-card/40 backdrop-blur-md border border-white/5 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/5 hover:-translate-y-1 transition-all duration-300 group ${onUpdateQty ? "" : "cursor-pointer"}`}
+              className={`bg-card border border-border hover:border-purple-500/30 hover:shadow-md transition-all duration-300 group ${onUpdateQty ? "" : "cursor-pointer"}`}
               onClick={onUpdateQty ? undefined : () => onAddFromQueue(item)}
             >
               <CardContent className="p-4 flex items-center justify-between gap-3">
@@ -193,9 +193,9 @@ export function CetakQueueList({
                   <span className={`inline-block px-2 py-0.5 rounded-md text-[9px] font-black tracking-wider border uppercase mb-1.5 ${getSupplierBadgeStyles(item.supplier?.name)}`}>
                     {item.supplier?.name || "TANPA SUPLIER"}
                   </span>
-                  <p className="font-bold text-white group-hover:text-purple-300 transition-colors truncate uppercase leading-tight">{item.name}</p>
-                  <p className="text-[10px] font-mono text-slate-500 mt-1 flex items-center gap-1.5">
-                    <span className="bg-white/5 px-1.5 py-0.5 rounded text-[9px] font-black tracking-wider text-slate-400 border border-white/5">CODE</span>
+                  <p className="font-bold text-foreground group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors break-words uppercase leading-tight">{item.name}</p>
+                  <p className="text-[10px] font-mono text-muted-foreground mt-1 flex items-center gap-1.5">
+                    <span className="bg-muted px-1.5 py-0.5 rounded text-[9px] font-black tracking-wider text-muted-foreground border border-border">CODE</span>
                     <span>{item.code || "—"}</span>
                   </p>
                 </div>
@@ -206,7 +206,7 @@ export function CetakQueueList({
                       onChange={(qty) => onUpdateQty(item.id, qty)}
                     />
                   ) : (
-                    <div className="bg-white/5 px-2.5 py-1 rounded-xl border border-white/10 font-black text-white text-xs shadow-inner">
+                    <div className="bg-muted px-2.5 py-1 rounded-xl border border-border font-black text-foreground text-xs shadow-xs">
                       x{item.qty}
                     </div>
                   )}
@@ -215,7 +215,7 @@ export function CetakQueueList({
                       variant="ghost"
                       size="sm"
                       onClick={(e) => { e.stopPropagation(); onMarkAsDone(item.id); }}
-                      className="h-7 px-2.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-400/10 border border-transparent hover:border-emerald-500/20 text-[10px] font-black tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer"
+                      className="h-7 px-2.5 rounded-lg text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/20 text-[10px] font-black tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>SELESAI</span>
@@ -225,7 +225,7 @@ export function CetakQueueList({
                         variant="ghost"
                         size="icon"
                         onClick={(e) => { e.stopPropagation(); onDeleteQueueItem(item.id); }}
-                        className="h-7 w-7 p-0 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 border border-transparent hover:border-red-500/20 transition-all duration-200 cursor-pointer animate-in fade-in duration-300"
+                        className="h-7 w-7 p-0 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all duration-200 cursor-pointer animate-in fade-in duration-300"
                         title="Hapus Antrean"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

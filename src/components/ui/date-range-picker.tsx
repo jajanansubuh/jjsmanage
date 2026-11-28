@@ -67,22 +67,22 @@ export function DateRangePicker({
     <div className={cn("flex items-center gap-2", className)}>
       {/* DARI (Start Date) */}
       <Popover open={isStartOpen} onOpenChange={setIsStartOpen}>
-        <PopoverTrigger className="flex flex-col justify-center px-3.5 py-1.5 h-12 bg-card/40 border border-white/5 hover:border-emerald-500/30 rounded-2xl transition-all duration-300 text-left min-w-[130px] group cursor-pointer select-none outline-none">
-          <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest leading-none mb-1 group-hover:text-emerald-400 transition-colors">
+        <PopoverTrigger className="flex flex-col justify-center px-3.5 py-1.5 h-12 bg-card border border-border hover:border-emerald-500/40 rounded-2xl transition-all duration-300 text-left min-w-[130px] group cursor-pointer select-none outline-none shadow-sm">
+          <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 group-hover:text-emerald-500 transition-colors">
             DARI
           </span>
-          <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors truncate">
+          <span className="text-xs font-bold text-foreground truncate">
             {fromDate ? format(fromDate, "dd MMM yyyy", { locale: localeId }) : "Pilih Tanggal"}
           </span>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-3 bg-zinc-950 border border-white/10 shadow-2xl rounded-2xl" align="start">
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-2">
-            <span className="text-xs font-bold text-white">Tanggal Mulai</span>
+        <PopoverContent className="w-auto p-3 bg-popover border border-border shadow-lg rounded-2xl text-popover-foreground" align="start">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border px-2">
+            <span className="text-xs font-bold text-foreground">Tanggal Mulai</span>
             {fromDate && (
               <button
                 type="button"
                 onClick={() => handleSelectFrom(undefined)}
-                className="text-[11px] font-semibold text-rose-400 hover:text-rose-300 transition-colors"
+                className="text-[11px] font-semibold text-rose-500 hover:text-rose-600 transition-colors"
               >
                 Hapus
               </button>
@@ -97,26 +97,26 @@ export function DateRangePicker({
         </PopoverContent>
       </Popover>
 
-      <span className="text-slate-600 font-bold text-sm">-</span>
+      <span className="text-muted-foreground font-bold text-sm">-</span>
 
       {/* HINGGA (End Date) */}
       <Popover open={isEndOpen} onOpenChange={setIsEndOpen}>
-        <PopoverTrigger className="flex flex-col justify-center px-3.5 py-1.5 h-12 bg-card/40 border border-white/5 hover:border-emerald-500/30 rounded-2xl transition-all duration-300 text-left min-w-[130px] group cursor-pointer select-none outline-none">
-          <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest leading-none mb-1 group-hover:text-emerald-400 transition-colors">
+        <PopoverTrigger className="flex flex-col justify-center px-3.5 py-1.5 h-12 bg-card border border-border hover:border-emerald-500/40 rounded-2xl transition-all duration-300 text-left min-w-[130px] group cursor-pointer select-none outline-none shadow-sm">
+          <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 group-hover:text-emerald-500 transition-colors">
             HINGGA
           </span>
-          <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors truncate">
+          <span className="text-xs font-bold text-foreground truncate">
             {toDate ? format(toDate, "dd MMM yyyy", { locale: localeId }) : "Pilih Tanggal"}
           </span>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-3 bg-zinc-950 border border-white/10 shadow-2xl rounded-2xl" align="end">
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-2">
-            <span className="text-xs font-bold text-white">Tanggal Akhir</span>
+        <PopoverContent className="w-auto p-3 bg-popover border border-border shadow-lg rounded-2xl text-popover-foreground" align="end">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border px-2">
+            <span className="text-xs font-bold text-foreground">Tanggal Akhir</span>
             {toDate && (
               <button
                 type="button"
                 onClick={() => handleSelectTo(undefined)}
-                className="text-[11px] font-semibold text-rose-400 hover:text-rose-300 transition-colors"
+                className="text-[11px] font-semibold text-rose-500 hover:text-rose-600 transition-colors"
               >
                 Hapus
               </button>

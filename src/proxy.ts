@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { decrypt } from "@/lib/auth-utils";
+import { decrypt, DEMO_READ_ONLY_MESSAGE, isDemoUser } from "@/lib/auth-utils";
+import { logUserActivity } from "@/lib/activity-logger";
 
 // List of public routes that don't require authentication
 const publicRoutes = ["/login"];
@@ -58,7 +59,8 @@ export default async function middleware(req: NextRequest) {
     path.startsWith("/api/telegram/webhook") ||
     path.startsWith("/api/maintenance/status") ||
     path.startsWith("/_next") ||
-    /\.(?:png|jpg|jpeg|gif|svg|ico|webp|json|webmanifest|js|css|map)$/.test(path);
+    path.startsWith("/sounds/") ||
+    /\.(?:png|jpg|jpeg|gif|svg|ico|webp|json|webmanifest|js|css|map|wav|mp3|ogg)$/.test(path);
 
   if (isBypass) {
     return NextResponse.next();
@@ -69,7 +71,7 @@ export default async function middleware(req: NextRequest) {
   if (maintenance.enabled) {
     const cookie = req.cookies.get("session")?.value;
     const session = cookie ? await decrypt(cookie).catch(() => null) : null;
-    const isAdmin = session?.user?.role?.toUpperCase() === "ADMIN";
+    const isAdmin = session?.user?.role?.toUpperCase() === "ADMIN" && !isDemoUser(session?.user);
 
     if (!isAdmin) {
       if (path.startsWith("/api")) {
@@ -91,6 +93,25 @@ export default async function middleware(req: NextRequest) {
   const cookie = req.cookies.get("session")?.value;
   const session = cookie ? await decrypt(cookie).catch(() => null) : null;
 
+  // Record user activity for live monitor
+  const clientIp =
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "127.0.0.1";
+  logUserActivity(
+    clientIp,
+    session?.user
+      ? {
+        ...session.user,
+        role: isDemoUser(session.user)
+          ? `DEMOAKUN (${session.user.role})`
+          : session.user.role,
+      }
+      : null,
+    path
+  );
+
   // Redirect to /login if the user is not authenticated and trying to access a protected route
   if (!isPublicRoute && !session) {
     if (path.startsWith("/api")) {
@@ -101,12 +122,43 @@ export default async function middleware(req: NextRequest) {
 
   // Redirect to / if the user is authenticated and trying to access /login
   if (isPublicRoute && session) {
-    return NextResponse.redirect(new URL("/", req.nextUrl));
+    const homePath = session?.user?.role?.toUpperCase() === "SUPPLIER" ? "/deposits" : "/";
+    return NextResponse.redirect(new URL(homePath, req.nextUrl));
+  }
+
+  // Demo Account (DEMOAKUN): Strictly read-only across all API routes and block sensitive endpoints
+  if (session?.user && isDemoUser(session.user) && path.startsWith("/api")) {
+    const method = req.method.toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      return NextResponse.json(
+        { error: DEMO_READ_ONLY_MESSAGE },
+        { status: 403 }
+      );
+    }
+
+    const sensitiveDemoBlockedGetPaths = [
+      "/api/backup",
+      "/api/print-queue/recover-history",
+      "/api/admin/maintenance",
+    ];
+    const isSensitiveUserList =
+      path === "/api/users" ||
+      (path.startsWith("/api/users/") && !path.startsWith("/api/users/profile"));
+
+    if (
+      isSensitiveUserList ||
+      sensitiveDemoBlockedGetPaths.some((p) => path.startsWith(p))
+    ) {
+      return NextResponse.json(
+        { error: "Akses data sensitif dibatasi pada Mode Demo." },
+        { status: 403 }
+      );
+    }
   }
 
   // Supplier Role Based Access Control
   if (session?.user?.role?.toUpperCase() === "SUPPLIER") {
-    const allowedPaths = ['/deposits', '/settings', '/payouts', '/savings', '/produk', '/cetak', '/potongan'];
+    const allowedPaths = ['/deposits', '/settings', '/payouts', '/savings', '/produk', '/cetak', '/potongan', '/panduan'];
 
     // Protect UI routes
     if (path === '/' || (!allowedPaths.includes(path) && !path.startsWith('/api'))) {
@@ -115,7 +167,18 @@ export default async function middleware(req: NextRequest) {
 
     // Protect API routes
     if (path.startsWith('/api')) {
-      const allowedApiPaths = ['/api/reports', '/api/users/profile', '/api/auth', '/api/savings', '/api/stats', '/api/print-queue', '/api/products', '/api/deductions'];
+      const allowedApiPaths = [
+        '/api/reports',
+        '/api/users/profile',
+        '/api/auth',
+        '/api/savings',
+        '/api/stats',
+        '/api/print-queue',
+        '/api/products',
+        '/api/deductions',
+        '/api/push',
+        '/api/payouts',
+      ];
       const isAllowedApi = allowedApiPaths.some(p => path.startsWith(p));
       if (!isAllowedApi) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 403 });

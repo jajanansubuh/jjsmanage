@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { getSession, encrypt } from "@/lib/auth-utils";
+import { encrypt } from "@/lib/auth-utils";
+import { requireAdmin } from "@/lib/api-auth";
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession();
-    if (session?.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
+    const { session, response } = await requireAdmin();
+    if (response || !session) return response!;
 
     const { id } = await params;
     const data = await req.json();
@@ -27,12 +26,17 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       }
     }
 
+    let userPermissions = Array.isArray(permissions) ? [...permissions] : [];
+    if (role === "SUPPLIER" && userPermissions.length > 0 && !userPermissions.includes("/panduan")) {
+      userPermissions.push("/panduan");
+    }
+
     const updateData: any = {
       username,
       name,
       role,
       supplierId: supplierId || null,
-      permissions: permissions || [],
+      permissions: userPermissions,
     };
 
     if (password) {
@@ -82,10 +86,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession();
-    if (session?.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-    }
+    const { session, response } = await requireAdmin();
+    if (response || !session) return response!;
 
     const { id } = await params;
 
