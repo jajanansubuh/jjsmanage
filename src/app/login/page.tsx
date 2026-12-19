@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { KeyRound, User, Loader2, Eye, EyeOff, Shield, Store } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
+import { CreatorCredit } from "@/components/creator-credit";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
@@ -253,6 +254,11 @@ export default function LoginPage() {
                   Hubungi Admin
                 </button>
               </p>
+            </div>
+
+            {/* Creator Attribution */}
+            <div className="text-center pt-2 border-t border-slate-200/70 dark:border-white/5">
+              <CreatorCredit className="text-[11px] text-slate-500 dark:text-slate-400" />
             </div>
           </div>
         </div>

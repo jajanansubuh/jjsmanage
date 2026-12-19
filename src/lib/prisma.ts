@@ -4,15 +4,21 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
 const prismaClientSingleton = () => {
-  const pool = new Pool({ 
+  const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: {
-      rejectUnauthorized: false
+      rejectUnauthorized: false,
     },
-    max: 5,                          // Limit connections per serverless instance
-    idleTimeoutMillis: 20000,        // Close idle connections after 20s
-    connectionTimeoutMillis: 10000,  // Fail fast if can't connect in 10s
+    max: 10,                         // Allow enough concurrent queries without exhausting Neon pooler
+    idleTimeoutMillis: 30000,        // Close idle connections after 30s
+    connectionTimeoutMillis: 15000,  // Give Neon cold-start enough time to connect
   });
+
+  // Prevent unhandled pool error events (e.g. Neon dropping idle TCP sockets) from crashing Node.js
+  pool.on("error", (err) => {
+    console.error("Unexpected PostgreSQL pool error:", err);
+  });
+
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
 };

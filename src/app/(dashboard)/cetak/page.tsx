@@ -47,6 +47,8 @@ export default function CetakLabelPage() {
 
   const [isSavingQueue, setIsSavingQueue] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [markingId, setMarkingId] = useState<string | null>(null);
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
   const [isClearQueueDialogOpen, setIsClearQueueDialogOpen] = useState(false);
   const [historyKey, setHistoryKey] = useState(0);
   const [isConfirmDoneOpen, setIsConfirmDoneOpen] = useState(false);
@@ -168,6 +170,8 @@ export default function CetakLabelPage() {
   };
 
   const executeMarkAllAsDone = async () => {
+    if (isMarkingAll) return;
+    setIsMarkingAll(true);
     try {
       const res = await fetch("/api/print-queue", {
         method: "PUT",
@@ -184,6 +188,8 @@ export default function CetakLabelPage() {
       }
     } catch {
       toast.error("Terjadi kesalahan jaringan");
+    } finally {
+      setIsMarkingAll(false);
     }
   };
 
@@ -207,6 +213,8 @@ export default function CetakLabelPage() {
 
 
   const handleMarkAsDone = async (id: string) => {
+    if (markingId === id || isMarkingAll) return;
+    setMarkingId(id);
     try {
       const res = await fetch("/api/print-queue", {
         method: "PUT",
@@ -220,9 +228,12 @@ export default function CetakLabelPage() {
       } else {
         const data = await res.json().catch(() => ({}));
         toast.error(data.error || "Gagal memperbarui status");
+        fetchQueue();
       }
     } catch {
       toast.error("Terjadi kesalahan jaringan");
+    } finally {
+      setMarkingId(null);
     }
   };
 
@@ -291,6 +302,8 @@ export default function CetakLabelPage() {
         <CetakQueueList 
           queueItems={queueItems}
           isQueueLoading={isQueueLoading}
+          markingId={markingId}
+          isMarkingAll={isMarkingAll}
           onRefresh={fetchQueue}
           onClear={() => setIsClearQueueDialogOpen(true)}
           onAddFromQueue={(item) => addFromQueue(item, codeLookupMap)}

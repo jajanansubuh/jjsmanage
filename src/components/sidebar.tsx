@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { CreatorCredit } from "@/components/creator-credit";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -273,16 +274,8 @@ export function Sidebar({
               {/* Version and Copyright Info */}
               <div className="pt-1 text-center text-[10px] text-muted-foreground font-medium">
                 <p>JjsManage v3.0.1.0 &middot; &copy; 2026</p>
-                <p className="opacity-70">
-                  Powered by{" "}
-                  <a
-                    href="https://nadhivadam.my.id/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-600 dark:text-emerald-400 transition-colors duration-200 font-semibold underline decoration-emerald-500/20 hover:decoration-emerald-400/60 underline-offset-2"
-                  >
-                    ndhvbase
-                  </a>
+                <p className="opacity-80">
+                  <CreatorCredit />
                 </p>
               </div>
             </div>

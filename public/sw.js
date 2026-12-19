@@ -1,6 +1,5 @@
-const CACHE_NAME = 'jjs-manage-cache-v10';
+const CACHE_NAME = 'jjs-manage-cache-v11';
 const ASSETS_TO_CACHE = [
-  '/login',
   '/icon-192.png',
   '/icon-512.png',
   '/logojjsmanage.png',
@@ -58,12 +57,14 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch Event - Serve cached assets when offline, update cache in background
+// Fetch Event - Serve cached static assets when available, never intercept page navigations
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Exclude non-GET requests, API routes, hot-reload, and internal next.js development assets
+  // Exclude navigations (to avoid cached redirects/stale HTML chunks), non-GET requests,
+  // API routes, hot-reload, and internal next.js assets
   if (
+    event.request.mode === 'navigate' ||
     event.request.method !== 'GET' ||
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/_next/') ||
@@ -107,13 +108,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch((err) => {
-          // If network fetch fails (e.g. offline) and not in cache, fallback to login if it's a navigation request
-          if (event.request.mode === 'navigate') {
-            return caches.match('/login').then((loginResponse) => {
-              return loginResponse || Response.error();
-            });
-          }
+        .catch(() => {
           return Response.error();
         });
     })

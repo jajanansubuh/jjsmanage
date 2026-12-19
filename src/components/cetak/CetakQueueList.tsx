@@ -7,6 +7,8 @@ import { PrintQueueItem } from "@/types/cetak";
 interface CetakQueueListProps {
   queueItems: PrintQueueItem[];
   isQueueLoading: boolean;
+  markingId?: string | null;
+  isMarkingAll?: boolean;
   onRefresh: () => void;
   onClear: () => void;
   onAddFromQueue: (item: PrintQueueItem) => void;
@@ -121,6 +123,8 @@ function QueueQtyInput({
 export function CetakQueueList({
   queueItems,
   isQueueLoading,
+  markingId,
+  isMarkingAll,
   onRefresh,
   onClear,
   onAddFromQueue,
@@ -158,11 +162,12 @@ export function CetakQueueList({
             <Button 
               variant="outline" 
               size="sm" 
-              onClick={onMarkAllDone} 
-              className="bg-card border border-border hover:border-emerald-500/30 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 h-9 px-4 rounded-xl transition-all duration-200"
+              onClick={onMarkAllDone}
+              disabled={isMarkingAll}
+              className="bg-card border border-border hover:border-emerald-500/30 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 h-9 px-4 rounded-xl transition-all duration-200 disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-500" />
-              <span>Selesaikan Semua</span>
+              <span>{isMarkingAll ? "Menyimpan..." : "Selesaikan Semua"}</span>
             </Button>
           )}
           <Button 
@@ -214,11 +219,12 @@ export function CetakQueueList({
                     <Button
                       variant="ghost"
                       size="sm"
+                      disabled={markingId === item.id || isMarkingAll}
                       onClick={(e) => { e.stopPropagation(); onMarkAsDone(item.id); }}
-                      className="h-7 px-2.5 rounded-lg text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/20 text-[10px] font-black tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer"
+                      className="h-7 px-2.5 rounded-lg text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/20 text-[10px] font-black tracking-wider flex items-center gap-1.5 transition-all duration-200 cursor-pointer disabled:opacity-50"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>SELESAI</span>
+                      <span>{markingId === item.id ? "..." : "SELESAI"}</span>
                     </Button>
                     {onDeleteQueueItem && (
                       <Button

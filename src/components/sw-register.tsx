@@ -15,7 +15,8 @@ export function ServiceWorkerRegister() {
         .register('/sw.js')
         .then((registration) => {
           console.log('SW registered:', registration.scope);
-          
+          registration.update().catch(() => {});
+
           // Check for updates periodically
           setInterval(() => {
             registration.update();

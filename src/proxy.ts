@@ -15,16 +15,18 @@ let edgeCachedStatus: MaintenanceStatus | null = null;
 let edgeCacheExpiresAt = 0;
 const CACHE_DURATION_MS = 5000; // 5 seconds in-memory Edge cache
 
-async function fetchMaintenanceStatus(requestUrl: string): Promise<MaintenanceStatus> {
+async function fetchMaintenanceStatus(): Promise<MaintenanceStatus> {
   const now = Date.now();
   if (edgeCachedStatus && edgeCacheExpiresAt > now) {
     return edgeCachedStatus;
   }
 
   try {
-    const url = new URL("/api/maintenance/status", requestUrl);
-    const res = await fetch(url.toString(), {
+    // Always query local loopback instead of public domain to avoid Cloudflare Tunnel hairpin loops
+    const localPort = process.env.PORT || "3000";
+    const res = await fetch(`http://127.0.0.1:${localPort}/api/maintenance/status`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(1500),
     });
 
     if (res.ok) {
@@ -33,12 +35,12 @@ async function fetchMaintenanceStatus(requestUrl: string): Promise<MaintenanceSt
       edgeCacheExpiresAt = Date.now() + CACHE_DURATION_MS;
       return data;
     }
-  } catch (err) {
-    // Silent fallback when fetching maintenance status fails (e.g. self-signed SSL in dev)
+  } catch {
+    // Silent fallback when fetching maintenance status fails or times out
   }
 
   // Safe fallback if the status API fails or db is down
-  return {
+  return edgeCachedStatus ?? {
     enabled: false,
     message: "System is under maintenance.",
     estimatedFinish: null,
@@ -66,7 +68,7 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const maintenance = await fetchMaintenanceStatus(req.url);
+  const maintenance = await fetchMaintenanceStatus();
 
   if (maintenance.enabled) {
     const cookie = req.cookies.get("session")?.value;

@@ -83,6 +83,34 @@ export async function POST(req: Request) {
   }
 }
 
+function triggerOldPrintQueueCleanup() {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const startOfYesterday = new Date(startOfToday);
+  startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+
+  prisma.labelPrint
+    .deleteMany({
+      where: {
+        status: "DONE",
+        createdAt: { lt: startOfToday },
+      },
+    })
+    .catch((cleanupErr) => {
+      console.error("Auto-cleanup labelPrint error in PUT:", cleanupErr);
+    });
+
+  prisma.labelPrintHistory
+    .deleteMany({
+      where: {
+        completedAt: { lt: startOfYesterday },
+      },
+    })
+    .catch((cleanupErr) => {
+      console.error("Auto-cleanup labelPrintHistory error in PUT:", cleanupErr);
+    });
+}
+
 export async function PUT(req: Request) {
   try {
     const { session, response } = await requireAuth();
@@ -99,88 +127,112 @@ export async function PUT(req: Request) {
       // Fetch items before marking them as DONE to record history
       const pendingItems = await prisma.labelPrint.findMany({
         where,
-        select: { name: true, code: true, qty: true, supplierId: true }
+        select: { name: true, code: true, qty: true, supplierId: true },
       });
 
-      const count = await prisma.$transaction(async (tx) => {
-        const updated = await tx.labelPrint.updateMany({
-          where,
-          data: { status: "DONE" }
-        });
+      if (pendingItems.length === 0) {
+        return NextResponse.json({ message: "All items marked as done", count: 0 });
+      }
 
-        // Record history grouped by supplier
-        if (pendingItems.length > 0) {
-          const grouped = new Map<string, { name: string; code: string | null; qty: number }[]>();
-          for (const item of pendingItems) {
-            const sid = item.supplierId;
-            if (!grouped.has(sid)) grouped.set(sid, []);
-            grouped.get(sid)!.push({ name: item.name, code: item.code, qty: item.qty });
-          }
+      const grouped = new Map<string, { name: string; code: string | null; qty: number }[]>();
+      for (const item of pendingItems) {
+        const sid = item.supplierId;
+        if (!grouped.has(sid)) grouped.set(sid, []);
+        grouped.get(sid)!.push({ name: item.name, code: item.code, qty: item.qty });
+      }
 
-          for (const [supplierId, items] of grouped.entries()) {
-            const totalQty = items.reduce((sum, i) => sum + i.qty, 0);
-            await tx.labelPrintHistory.create({
-              data: {
-                supplierId,
-                itemCount: items.length,
-                totalQty,
-                items: items as any,
-              }
+      const historyRecords = Array.from(grouped.entries()).map(([supplierId, items]) => ({
+        supplierId,
+        itemCount: items.length,
+        totalQty: items.reduce((sum, i) => sum + i.qty, 0),
+        items: items as any,
+      }));
+
+      const count = await prisma.$transaction(
+        async (tx) => {
+          const updated = await tx.labelPrint.updateMany({
+            where,
+            data: { status: "DONE" },
+          });
+
+          if (historyRecords.length > 0) {
+            await tx.labelPrintHistory.createMany({
+              data: historyRecords,
             });
           }
-        }
 
-        return updated.count;
-      });
+          return updated.count;
+        },
+        { maxWait: 10000, timeout: 20000 }
+      );
 
       // Send push notification to suppliers for completed batch prints
       try {
-        if (pendingItems.length > 0) {
-          const groupedCount = new Map<string, number>();
-          for (const item of pendingItems) {
-            groupedCount.set(item.supplierId, (groupedCount.get(item.supplierId) || 0) + item.qty);
-          }
-          for (const [supplierId, totalQty] of groupedCount.entries()) {
-            sendPushToSupplier(supplierId, {
-              title: "🏷️ Barcode Selesai Dicetak",
-              body: `Total ${totalQty} pcs label barcode produk Anda telah selesai dicetak.`,
-              url: "/cetak",
-              tag: `print-batch-${supplierId}-${Date.now()}`,
-            }).catch(() => {});
-          }
+        const groupedCount = new Map<string, number>();
+        for (const item of pendingItems) {
+          groupedCount.set(item.supplierId, (groupedCount.get(item.supplierId) || 0) + item.qty);
+        }
+        for (const [supplierId, totalQty] of groupedCount.entries()) {
+          sendPushToSupplier(supplierId, {
+            title: "🏷️ Barcode Selesai Dicetak",
+            body: `Total ${totalQty} pcs label barcode produk Anda telah selesai dicetak.`,
+            url: "/cetak",
+            tag: `print-batch-${supplierId}-${Date.now()}`,
+          }).catch(() => {});
         }
       } catch (err) {
         console.error("Error sending push notification for batch print:", err);
       }
 
+      triggerOldPrintQueueCleanup();
       return NextResponse.json({ message: "All items marked as done", count });
+    }
+
+    if (!id) {
+      return NextResponse.json({ error: "ID item antrean tidak ditemukan" }, { status: 400 });
     }
 
     // Single item update
     if (status === "DONE") {
-      // Fetch the item first to record history
       const item = await prisma.labelPrint.findUnique({
         where: { id },
-        select: { name: true, code: true, qty: true, supplierId: true }
+        select: { id: true, name: true, code: true, qty: true, supplierId: true, status: true },
       });
 
-      if (item) {
-        await prisma.$transaction([
-          prisma.labelPrint.update({
-            where: { id },
-            data: { status: "DONE" }
-          }),
-          prisma.labelPrintHistory.create({
+      if (!item) {
+        return NextResponse.json(
+          { error: "Item antrean sudah dihapus atau tidak ditemukan" },
+          { status: 404 }
+        );
+      }
+
+      if (item.status === "DONE") {
+        return NextResponse.json({ message: "Already marked as done" });
+      }
+
+      // Only create history if this request atomically transitions PENDING -> DONE
+      const markedNow = await prisma.$transaction(
+        async (tx) => {
+          const updated = await tx.labelPrint.updateMany({
+            where: { id, status: "PENDING" },
+            data: { status: "DONE" },
+          });
+          if (updated.count === 0) return false;
+
+          await tx.labelPrintHistory.create({
             data: {
               supplierId: item.supplierId,
               itemCount: 1,
               totalQty: item.qty,
               items: [{ name: item.name, code: item.code, qty: item.qty }] as any,
-            }
-          })
-        ]);
+            },
+          });
+          return true;
+        },
+        { maxWait: 10000, timeout: 15000 }
+      );
 
-        // Send push notification to supplier for single item print
+      if (markedNow) {
         try {
           sendPushToSupplier(item.supplierId, {
             title: "🏷️ Barcode Selesai Dicetak",
@@ -191,43 +243,19 @@ export async function PUT(req: Request) {
         } catch (err) {
           console.error("Error sending push notification for single print:", err);
         }
-
-        return NextResponse.json({ message: "Marked as done and recorded in history" });
+        triggerOldPrintQueueCleanup();
       }
+
+      return NextResponse.json({ message: "Marked as done and recorded in history" });
     }
 
     const updated = await prisma.labelPrint.update({
       where: { id },
       data: {
         ...(status && { status }),
-        ...(qty !== undefined && { qty: parseInt(qty) })
-      }
+        ...(qty !== undefined && { qty: parseInt(qty) }),
+      },
     });
-
-    // Auto-cleanup old items asynchronously without blocking the response
-    if (all || status === "DONE") {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const startOfYesterday = new Date(startOfToday);
-      startOfYesterday.setDate(startOfYesterday.getDate() - 1);
-
-      prisma.labelPrint.deleteMany({
-        where: {
-          status: "DONE",
-          createdAt: { lt: startOfToday }
-        }
-      }).catch((cleanupErr) => {
-        console.error("Auto-cleanup labelPrint error in PUT:", cleanupErr);
-      });
-
-      prisma.labelPrintHistory.deleteMany({
-        where: {
-          completedAt: { lt: startOfYesterday }
-        }
-      }).catch((cleanupErr) => {
-        console.error("Auto-cleanup labelPrintHistory error in PUT:", cleanupErr);
-      });
-    }
 
     return NextResponse.json(updated);
   } catch (error: unknown) {
