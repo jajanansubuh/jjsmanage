@@ -34,12 +34,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (response) return response;
 
     const { id } = await params;
-    const { name, ownerName, bankName, accountNumber } = await req.json();
+    const { name, ownerName, phone, bankName, accountNumber } = await req.json();
     if (!name) return NextResponse.json({ error: "Nama UMKM is required" }, { status: 400 });
 
     const supplier = await prisma.supplier.update({
       where: { id },
-      data: { name, ownerName, bankName, accountNumber },
+      data: { name, ownerName, phone: phone?.trim() || null, bankName, accountNumber },
     });
     return NextResponse.json(supplier);
   } catch (error) {

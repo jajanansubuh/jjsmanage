@@ -18,7 +18,7 @@ export function SupplierManageDialog({
 }: SupplierManageDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-zinc-950/95 backdrop-blur-xl border-zinc-800 rounded-3xl shadow-2xl max-w-md">
+      <DialogContent className="bg-zinc-950/95 backdrop-blur-xl border-zinc-800 rounded-3xl shadow-2xl w-[95vw] max-w-md sm:max-w-2xl max-h-[85dvh] sm:max-h-[90vh] overflow-y-auto p-5 sm:p-6">
         <DialogHeader>
           <DialogTitle className="text-2xl font-black text-white">Kelola Suplier</DialogTitle>
           <DialogDescription className="text-zinc-400 font-medium">Ubah atau hapus data suplier ini.</DialogDescription>

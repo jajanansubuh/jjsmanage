@@ -57,14 +57,15 @@ export async function POST(req: Request) {
     const { response } = await requireAdmin();
     if (response) return response;
 
-    const body = (await req.json()) as { name?: string; ownerName?: string; bankName?: string; accountNumber?: string };
-    const { name, ownerName, bankName, accountNumber } = body ?? {};
+    const body = (await req.json()) as { name?: string; ownerName?: string; phone?: string; bankName?: string; accountNumber?: string };
+    const { name, ownerName, phone, bankName, accountNumber } = body ?? {};
     if (!name) return NextResponse.json({ error: "Nama UMKM is required" }, { status: 400 });
 
     const supplier = await prisma.supplier.create({
       data: { 
         name, 
         ownerName, 
+        phone: phone?.trim() || null,
         bankName,
         accountNumber,
         balance: 0,

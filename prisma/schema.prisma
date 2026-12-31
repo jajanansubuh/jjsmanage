@@ -14,6 +14,7 @@ model Supplier {
   accountNumber     String?
   balance           Decimal             @default(0) @db.Decimal(20, 2)
   ownerName         String?
+  phone             String?
   bankName          String?
   validatedBalance  Decimal             @default(0) @db.Decimal(20, 2)
   reports           ConsignmentReport[]

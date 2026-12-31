@@ -278,7 +278,7 @@ export default function MasterDataPage() {
                   <Plus className="w-4 h-4 mr-2" /> Tambah Suplier
                 </Button>
                 <Dialog open={isSupplierDialogOpen} onOpenChange={setIsSupplierDialogOpen}>
-                  <DialogContent className="max-w-md w-[95vw]">
+                  <DialogContent className="w-[95vw] max-w-md sm:max-w-2xl">
                     <DialogHeader>
                       <DialogTitle>Tambah Suplier</DialogTitle>
                       <DialogDescription>Masukkan detail suplier untuk disimpan ke sistem.</DialogDescription>
